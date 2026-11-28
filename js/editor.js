@@ -2,9 +2,11 @@
 import { el } from './dom.js';
 import { mdToHtml, htmlToMd, canConvertBack } from './markdown.js';
 import { loadDoc, saveDoc } from './storage.js';
+import { t, onLangChange } from './i18n.js';
 
 const DELAY = { render: 60, sync: 150, save: 400 };
 let renderTimer, syncTimer, saveTimer;
+let savedText = '';
 
 /** Перерисовывает окно просмотра из текста редактора. */
 export function renderPreview() {
@@ -20,19 +22,27 @@ export function updateStats() {
   const text = el.editor.value;
   const words = (text.trim().match(/\S+/g) || []).length;
   const minutes = Math.max(1, Math.round(words / 200));
-  el.stats.textContent =
-    `${words} слов · ${text.length} символов · ${text.split('\n').length} строк · ~${minutes} мин чтения`;
+  el.stats.textContent = t('stats', { words, chars: text.length, lines: text.split('\n').length, min: minutes });
 }
 
 export function updateCursor() {
   const lines = el.editor.value.slice(0, el.editor.selectionStart).split('\n');
-  el.pos.textContent = `Стр ${lines.length}, Ст ${lines[lines.length - 1].length + 1}`;
+  el.pos.textContent = t('pos', { line: lines.length, col: lines[lines.length - 1].length + 1 });
 }
 
-/** Заголовок вкладки = имя текущего файла. */
+/** Есть ли изменения, не записанные на диск. Пустой документ не считается изменённым. */
+export const isDirty = () => el.editor.value.trim() !== '' && el.editor.value !== savedText;
+
+/** Запоминает текст как сохранённый на диск. */
+export function markSaved(text = el.editor.value) {
+  savedText = text;
+  updateTitle();
+}
+
+/** Заголовок вкладки = имя файла; «•» впереди, если есть несохранённые изменения. */
 export function updateTitle() {
   const name = el.name.value.trim() || 'untitled.md';
-  document.title = `${name} — Notepad+`;
+  document.title = `${isDirty() ? '• ' : ''}${name} — Notepad+`;
 }
 
 /** Откладывает сохранение в localStorage и показывает статус. */
@@ -42,6 +52,11 @@ export function persist() {
   el.state.className = '';
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
+    if (!el.editor.value.trim()) {
+      el.state.textContent = 'Пусто';
+      el.state.className = '';
+      return;
+    }
     const ok = saveDoc({ text: el.editor.value, name: el.name.value });
     el.state.textContent = ok ? 'Сохранено в браузере' : 'Автосохранение недоступно';
     el.state.className = ok ? 'ok' : '';
@@ -75,6 +90,14 @@ export function onPreviewInput() {
   syncTimer = setTimeout(syncFromPreview, DELAY.sync);
 }
 
+/** Отменяет все отложенные действия (рендер, синхронизацию, автосохранение). */
+export function discardPending() {
+  clearTimeout(renderTimer);
+  clearTimeout(syncTimer);
+  clearTimeout(saveTimer);
+  syncTimer = 0;
+}
+
 /** Перед закрытием файла: доводит отложенную правку и сразу пишет автосохранение. */
 export function flushPending() {
   clearTimeout(renderTimer);
@@ -84,12 +107,13 @@ export function flushPending() {
     syncFromPreview();
     clearTimeout(saveTimer);
   }
-  saveDoc({ text: el.editor.value, name: el.name.value });
+  if (el.editor.value.trim()) saveDoc({ text: el.editor.value, name: el.name.value });
 }
 
 /** Заменяет весь документ. */
 export function setText(text, name) {
   document.body.removeAttribute('data-screen'); // любой загруженный документ закрывает стартовый экран
+  savedText = ''; // новый документ ещё не записан на диск; файлы с диска пометит markSaved()
   el.editor.value = text;
   el.editor.dispatchEvent(new Event('textset'));
   if (name) el.name.value = name;
@@ -106,6 +130,10 @@ export function initEditor() {
   el.editor.addEventListener('input', onEditorInput);
   ['keyup', 'click', 'select'].forEach((type) => el.editor.addEventListener(type, updateCursor));
   el.name.addEventListener('input', persist);
+  onLangChange(() => {
+    updateTitle();
+    if (document.body.dataset.screen !== 'empty') { updateStats(); updateCursor(); }
+  });
 }
 
 /** Восстанавливает последний автосохранённый документ. */

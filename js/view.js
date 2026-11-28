@@ -3,12 +3,13 @@ import { el, $, $$ } from './dom.js';
 import { store } from './storage.js';
 import { KEYS } from './config.js';
 
-import { flushPending } from './editor.js';
+import { flushPending, isDirty } from './editor.js';
 import { isEmpty } from './empty-state.js';
 
 let ready = false; // пока не закончилась initView, ширину не пересчитываем
 let heldPx = 0; // ширина текста в просмотре в px, которую нужно сохранять
-let peroid = [35, 80];
+
+const period = [35, 80];
 
 /** Ширина контентной области окна просмотра в px (0, если панель скрыта). */
 function previewContentWidth() {
@@ -48,7 +49,7 @@ function toggleTheme(el) {
 }
 
 function setWidth(percent) {
-  const value = Math.min(peroid[1], Math.max(peroid[0], percent));
+  const value = Math.min(period[1], Math.max(period[0], percent));
   document.documentElement.style.setProperty('--md-width', `${value}%`);
   $('#width').value = Math.round(value);
   $('#widthOut').textContent = `${Math.round(value)}%`;
@@ -57,7 +58,7 @@ function setWidth(percent) {
 
 function initWidth() {
   const saved = Number(store.get(KEYS.width));
-  setWidth(saved >= peroid[0] && saved <= peroid[1] ? saved : Number($('#width').value));
+  setWidth(saved >= period[0] && saved <= period[1] ? saved : Number($('#width').value));
   $('#width').addEventListener('input', (e) => setWidth(Number(e.target.value)));
 }
 
@@ -65,7 +66,7 @@ export function initLeaveGuard() {
   window.addEventListener('beforeunload', (e) => {
     if (isEmpty()) return;
     flushPending();
-    if (!el.editor.value.trim()) return;
+    if (!isDirty()) return;
     e.preventDefault();
     e.returnValue = '';
   });

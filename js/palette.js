@@ -2,57 +2,23 @@
 import { $ } from './dom.js';
 import { store } from './storage.js';
 import { KEYS } from './config.js';
+import { t, onLangChange } from './i18n.js';
 
 
-/** id must match a [data-palette] block in css/palettes.css. */
+/** id must match a [data-palette] block in css/palettes.css. Names and moods: js/lang/*.js, keys palette.<id>. */
 export const PALETTES = [
   // Original palettes
-  { id: 'classic',  name: 'Классика',     mood: 'Рабочий настрой' },
-  { id: 'ocean',    name: 'Океан',        mood: 'Спокойствие' },
-  { id: 'forest',  name: 'Хвоя',         mood: 'Фокус' },
-  { id: 'sunset',  name: 'Закат',        mood: 'Тепло' },
-  { id: 'sakura',  name: 'Сакура',       mood: 'Нежность' },
-  { id: 'lavender',name: 'Лаванда',      mood: 'Мечтательность' },
-  { id: 'coffee',  name: 'Кофе',         mood: 'Уют' },
-  { id: 'sepia',   name: 'Сепия',        mood: 'Чтение' },
-  { id: 'graphite',name: 'Графит',       mood: 'Строгость' },
-  { id: 'neon',    name: 'Неон',         mood: 'Энергия' },
-
+  'classic', 'ocean', 'forest', 'sunset', 'sakura', 'lavender', 'coffee', 'sepia', 'graphite', 'neon',
   // Nature & fresh colors
-  { id: 'arctic',  name: 'Арктика',      mood: 'Свежесть' },
-  { id: 'mint',    name: 'Мята',          mood: 'Лёгкость' },
-  { id: 'lime',    name: 'Лайм',         mood: 'Бодрость' },
-  { id: 'pine',    name: 'Сосна',        mood: 'Уединение' },
-  { id: 'desert',  name: 'Пустыня',      mood: 'Безмятежность' },
-  { id: 'coral',   name: 'Коралл',       mood: 'Жизнерадостность' },
-  { id: 'peony',   name: 'Пион',         mood: 'Романтика' },
-
+  'arctic', 'mint', 'lime', 'pine', 'desert', 'coral', 'peony',
   // Precious materials & metals
-  { id: 'ruby',    name: 'Рубин',        mood: 'Решительность' },
-  { id: 'emerald', name: 'Изумруд',      mood: 'Роскошь' },
-  { id: 'sapphire',name: 'Сапфир',       mood: 'Благородство' },
-  { id: 'amber',   name: 'Янтарь',       mood: 'Энергичность' },
-  { id: 'copper',  name: 'Медь',         mood: 'Мастерство' },
-  { id: 'gold',    name: 'Золото',       mood: 'Престиж' },
-
+  'ruby', 'emerald', 'sapphire', 'amber', 'copper', 'gold',
   // Space & mysterious
-  { id: 'abyss',   name: 'Бездна',       mood: 'Неизведанное' },
-  { id: 'astral',  name: 'Астрал',       mood: 'Таинственность' },
-  { id: 'aurora',  name: 'Аврора',       mood: 'Волшебство' },
-  { id: 'spectrum',name: 'Спектр',       mood: 'Многогранность' },
-  { id: 'moon',    name: 'Лунный свет',  mood: 'Созерцание' },
-  { id: 'cosmos',  name: 'Космос',       mood: 'Бесконечность' },
-
+  'abyss', 'astral', 'aurora', 'spectrum', 'moon', 'cosmos',
   // Digital & futuristic
-  { id: 'cyber',   name: 'Кибер',        mood: 'Технологичность' },
-  { id: 'matrix',  name: 'Матрица',      mood: 'Цифровой мир' },
-  { id: 'electric',name: 'Электрик',     mood: 'Динамика' },
-  { id: 'toxic',   name: 'Токсин',       mood: 'Опасность' },
-
+  'cyber', 'matrix', 'electric', 'toxic',
   // Classic aesthetics
-  { id: 'vintage', name: 'Винтаж',       mood: 'Ностальгия' },
-  { id: 'burgundy',name: 'Бордо',        mood: 'Элегантность' },
-  { id: 'slate',   name: 'Сланец',       mood: 'Сдержанность' },
+  'vintage', 'burgundy', 'slate',
 ];
 
 const button = $('#palette');
@@ -86,23 +52,33 @@ function closeMenu(returnFocus = false) {
   if (returnFocus) button.focus();
 }
 
+/** Подписывает пункты меню на текущем языке. */
+function labelItems() {
+  for (const item of items) {
+    const [name, mood] = t(`palette.${item.dataset.palette}`);
+    item.querySelector('.pal-name').textContent = name;
+    item.querySelector('.pal-mood').textContent = mood;
+  }
+}
+
 export function initPalette() {
-  for (const { id, name, mood } of PALETTES) {
+  for (const id of PALETTES) {
     const item = document.createElement('button');
     item.className = 'pal-item';
     item.type = 'button';
     item.dataset.palette = id;
     item.setAttribute('role', 'menuitemradio');
     item.innerHTML = '<span class="pal-sw"></span><span><span class="pal-name"></span><span class="pal-mood"></span></span>';
-    item.querySelector('.pal-name').textContent = name;
-    item.querySelector('.pal-mood').textContent = mood;
     item.addEventListener('click', () => applyPalette(id)); // the menu stays open: easy to compare
     menu.appendChild(item);
     items.push(item);
   }
 
+  labelItems();
+  onLangChange(labelItems);
+
   const saved = store.get(KEYS.palette);
-  applyPalette(PALETTES.some((p) => p.id === saved) ? saved : 'classic');
+  applyPalette(PALETTES.includes(saved) ? saved : 'classic');
 
   button.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()));
   document.addEventListener('pointerdown', (e) => {

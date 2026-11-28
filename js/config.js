@@ -5,6 +5,7 @@ export const KEYS = {
   theme: 'mdedit:theme',
   width: 'mdedit:width',
   palette: 'mdedit:palette',
+  lang: 'mdedit:lang',
 };
 
 /** Текст, который показывается при первом запуске. */

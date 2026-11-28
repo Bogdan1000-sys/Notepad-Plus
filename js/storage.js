@@ -8,13 +8,16 @@ export const store = {
   set(key, value) {
     try { localStorage.setItem(key, value); return true; } catch { return false; }
   },
+  remove(key) {
+    try { localStorage.removeItem(key); return true; } catch { return false; }
+  },
 };
 
 /** @returns {{text: string, name: string} | null} */
 export function loadDoc() {
   try {
     const doc = JSON.parse(store.get(KEYS.doc));
-    return doc && typeof doc.text === 'string' ? doc : null;
+    return doc && typeof doc.text === 'string' && doc.text.trim() ? doc : null;
   } catch {
     return null;
   }
@@ -22,4 +25,8 @@ export function loadDoc() {
 
 export function saveDoc(doc) {
   return store.set(KEYS.doc, JSON.stringify(doc));
+}
+
+export function clearDoc() {
+  return store.remove(KEYS.doc);
 }

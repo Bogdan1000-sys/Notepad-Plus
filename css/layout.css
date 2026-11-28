@@ -115,7 +115,7 @@ body[data-view="edit"] .width-ctl { display: none; } /* просмотра не�
 
 /* Перетаскивание файла */
 .drop::after {
-  content: "Отпустите файл, чтобы открыть";
+  content: var(--drop-text, "Отпустите файл, чтобы открыть");
   position: absolute;
   inset: 8px;
   display: grid;

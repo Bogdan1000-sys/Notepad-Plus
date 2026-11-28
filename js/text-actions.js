@@ -1,6 +1,7 @@
 /** Действия панели форматирования для Markdown-редактора (textarea). */
 import { el } from './dom.js';
 import { onEditorInput } from './editor.js';
+import { t } from './i18n.js';
 
 const ed = el.editor;
 const BLOCK_MARK = /^(#{1,6}\s|[-*]\s(\[[ x]\]\s)?|\d+\.\s|>\s)/;
@@ -58,10 +59,10 @@ function insert(text, caretOffset = text.length) {
 }
 
 export const textActions = {
-  bold: () => wrap('**', '**', 'жирный'),
-  italic: () => wrap('*', '*', 'курсив'),
-  strike: () => wrap('~~', '~~', 'текст'),
-  code: () => wrap('`', '`', 'код'),
+  bold: () => wrap('**', '**', t('ph.bold')),
+  italic: () => wrap('*', '*', t('ph.italic')),
+  strike: () => wrap('~~', '~~', t('ph.text')),
+  code: () => wrap('', '', t('ph.code')),
   h1: () => toggleLine('# '),
   h2: () => toggleLine('## '),
   h3: () => toggleLine('### '),
@@ -76,21 +77,21 @@ export const textActions = {
   }),
   codeblock: () => {
     const s = ed.selectionStart, e = ed.selectionEnd;
-    const sel = ed.value.slice(s, e) || 'код';
+    const sel = ed.value.slice(s, e) || t('ph.code');
     replaceRange(s, e, '```\n' + sel + '\n```', s + 4, s + 4 + sel.length);
   },
   link: () => {
     const s = ed.selectionStart, e = ed.selectionEnd;
-    const sel = ed.value.slice(s, e) || 'текст';
+    const sel = ed.value.slice(s, e) || t('ph.text');
     replaceRange(s, e, `[${sel}](https://)`, s + sel.length + 3, s + sel.length + 11);
   },
   image: () => {
     const s = ed.selectionStart, e = ed.selectionEnd;
-    const sel = ed.value.slice(s, e) || 'описание';
+    const sel = ed.value.slice(s, e) || t('ph.alt');
     replaceRange(s, e, `![${sel}](https://)`, s + sel.length + 4, s + sel.length + 12);
   },
   table: () => insert(
-    '| Колонка 1 | Колонка 2 |\n|-----------|-----------|\n| Ячейка    | Ячейка    |\n',
+    `| ${t('ph.col', { n: 1 })} | ${t('ph.col', { n: 2 })} |\n|---|---|\n| ${t('ph.cell')} | ${t('ph.cell')} |\n`,
   ),
   hr: () => insert('\n---\n'),
 };

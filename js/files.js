@@ -3,7 +3,8 @@
  * Ctrl+S пишет в тот же файл; иначе файл скачивается.
  */
 import { el, toast } from './dom.js';
-import { setText, persist } from './editor.js';
+import { setText, persist, markSaved } from './editor.js';
+import { t, onLangChange } from './i18n.js';
 
 const PICKER = {
   types: [{ description: 'Markdown', accept: { 'text/markdown': ['.md', '.markdown'], 'text/plain': ['.txt'] } }],
@@ -13,7 +14,7 @@ const PICKER = {
 let fileHandle = null;
 
 function showBinding() {
-  el.bound.textContent = fileHandle ? `Файл: ${fileHandle.name}` : '';
+  el.bound.textContent = fileHandle ? t('file.bound', { name: fileHandle.name }) : '';
 }
 
 export function resetBinding() {
@@ -28,9 +29,11 @@ function fileName() {
 }
 
 async function writeTo(handle) {
+  const text = el.editor.value;
   const writable = await handle.createWritable();
-  await writable.write(el.editor.value);
+  await writable.write(text);
   await writable.close();
+  markSaved(text);
 }
 
 /** Запасной вариант: обычное скачивание. */
@@ -42,9 +45,10 @@ function download() {
     document.body.appendChild(a);
     a.click();
     a.remove();
-    toast('Файл отправлен на скачивание');
+    markSaved();
+    toast(t('toast.download'));
   } catch {
-    toast('Не удалось скачать — используйте «Копировать»');
+    toast(t('toast.downloadFail'));
   }
 }
 
@@ -55,8 +59,9 @@ export async function openFile() {
     const file = await handle.getFile();
     fileHandle = handle;
     setText(await file.text(), file.name);
+    markSaved();
     showBinding();
-    toast(`Открыто: ${file.name}`);
+    toast(t('toast.opened', { name: file.name }));
   } catch (err) {
     if (err?.name === 'AbortError') return;
     el.fileInput.click();
@@ -72,7 +77,7 @@ export async function saveAs() {
     el.name.value = handle.name;
     showBinding();
     persist();
-    toast(`Сохранено: ${handle.name}`);
+    toast(t('toast.saved', { name: handle.name }));
   } catch (err) {
     if (err?.name === 'AbortError') return;
     download();
@@ -83,7 +88,7 @@ export async function save() {
   if (fileHandle) {
     try {
       await writeTo(fileHandle);
-      toast(`Сохранено: ${fileHandle.name}`);
+      toast(t('toast.saved', { name: fileHandle.name }));
       return;
     } catch {
       resetBinding(); // доступ потерян — спросим заново
@@ -97,7 +102,7 @@ export async function copyText(text, message) {
     await navigator.clipboard.writeText(text);
     toast(message);
   } catch {
-    toast('Копирование недоступно');
+    toast(t('toast.copyFail'));
   }
 }
 
@@ -107,15 +112,17 @@ function loadFile(file, handle = null) {
   reader.onload = () => {
     fileHandle = handle;
     setText(String(reader.result), file.name);
+    markSaved();
     showBinding();
-    toast(`Открыто: ${file.name}`);
+    toast(t('toast.opened', { name: file.name }));
   };
-  reader.onerror = () => toast('Не удалось прочитать файл');
+  reader.onerror = () => toast(t('toast.readFail'));
   reader.readAsText(file);
 }
 
 /** Выбор файла через <input> и перетаскивание в окно. */
 export function initFiles() {
+  onLangChange(showBinding);
   el.fileInput.addEventListener('change', (e) => {
     loadFile(e.target.files[0]);
     e.target.value = '';

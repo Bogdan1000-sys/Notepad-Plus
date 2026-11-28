@@ -1,11 +1,12 @@
 /** Пустой редактор: ничего не открыто, доступны только «Новый» и «Открыть». */
 import { el, $, $$ } from './dom.js';
-import { loadDoc } from './storage.js';
-import { restoreLast, flushPending, updateTitle } from './editor.js';
+import { loadDoc, clearDoc } from './storage.js';
+import { restoreLast, flushPending, updateTitle, isDirty, discardPending } from './editor.js';
 import { resetBinding } from './files.js';
 import { canConvertBack } from './markdown.js';
+import { t, onLangChange } from './i18n.js';
 
-const ALWAYS_ENABLED = new Set(['open', 'new', 'theme', 'palette']);
+const ALWAYS_ENABLED = new Set(['open', 'new', 'theme', 'palette', 'lang']);
 const EMPTY_NAME = 'untitled.txt';
 
 export const isEmpty = () => document.body.dataset.screen === 'empty';
@@ -14,7 +15,7 @@ export const isEmpty = () => document.body.dataset.screen === 'empty';
 function refreshRestore() {
   const doc = loadDoc();
   $('#restore').disabled = !doc;
-  $('#restoreName').textContent = doc ? doc.name : 'нет сохранённого';
+  $('#restoreName').textContent = doc ? doc.name : t('restore.none');
 }
 
 /** Блокирует или разблокирует интерфейс по текущему состоянию. */
@@ -45,10 +46,18 @@ export function showEmpty() {
 
 /** «Закрыть»: сохраняет автосохранение и возвращает пустой редактор. */
 export function closeFile() {
-  flushPending(); // first, so a pending edit from the preview counts when checking for emptiness
-  if (el.editor.value.trim() &&
-      !confirm('Закрыть файл? Несохранённые на диск изменения останутся только в автосохранении браузера.')) return;
+  flushPending(); // first, so a pending edit from the preview counts when checking for changes
+  if (isDirty() &&
+      !confirm(t('confirm.close'))) return;
   showEmpty();
+}
+
+/** «Стереть»: удаляет автосохранённую копию и возвращает пустой редактор. */
+export function eraseFile() {
+  if (!confirm(t('confirm.erase'))) return;
+  discardPending();
+  clearDoc();
+  showEmpty(); // refreshRestore() внутри: «Восстановить» станет неактивной
 }
 
 export function initEmptyState() {
@@ -60,5 +69,6 @@ export function initEmptyState() {
   $('#restore').addEventListener('click', restoreLast);
   applyLock();
   refreshRestore();
+  onLangChange(refreshRestore);
   updateTitle();
 }

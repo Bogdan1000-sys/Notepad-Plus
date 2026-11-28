@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Notepad+</title>
-    <link rel="icon" type="image/x-icon" href="res/favicon.png">
+    <link rel="icon" type="image/png" href="res/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
@@ -15,50 +15,54 @@
     <link rel="stylesheet" href="css/empty.css">
     <link rel="stylesheet" href="css/dialog.css">
     <link rel="stylesheet" href="css/palettes.css">
+    <link rel="stylesheet" href="css/language.css">
     <script>try { var p = localStorage.getItem('mdedit:palette'); if (p) document.documentElement.dataset.palette = p; } catch (e) {}</script>
   </head>
 
   <body data-view="split" data-screen="empty">
-    <header>
-      <input class="name" id="name" value="untitled.txt" spellcheck="false" aria-label="Имя файла">
-      <button id="new" title="Новый документ">Новый</button>
-      <button id="open" title="Открыть файл (Ctrl+O)">Открыть</button>
+        <header>
+      <input class="name" id="name" value="untitled.txt" spellcheck="false" data-i18n-aria="file.name">
+      <button id="new" data-i18n="new" data-i18n-title="new.title">Новый</button>
+      <button id="open" data-i18n="open" data-i18n-title="open.title">Открыть</button>
       <div class="hd"></div>
-      <button id="save" title="Сохранить в открытый файл (Ctrl+S)">Сохранить</button>
-      <button id="saveas" title="Сохранить как… (Ctrl+Shift+S)">Сохранить как</button>
+      <button id="save" data-i18n="save" data-i18n-title="save.title">Сохранить</button>
+      <button id="saveas" data-i18n="saveas" data-i18n-title="saveas.title">Сохранить как</button>
       <div class="hd"></div>
-      <button id="copy" title="Копировать Markdown">Копировать MD</button>
-      <button id="html" title="Копировать как HTML">Копировать HTML</button>
+      <button id="copy" data-i18n="copyMd" data-i18n-title="copyMd.title">Копировать MD</button>
+      <button id="html" data-i18n="copyHtml" data-i18n-title="copyHtml.title">Копировать HTML</button>
       <div class="hd"></div>
-      <button id="close" class="critical" title="Закрыть файл">Закрыть</button>
+      <button id="close" class="critical" data-i18n="close" data-i18n-title="close.title">Закрыть</button>
+      <button id="erase" class="critical" data-i18n="erase" data-i18n-title="erase.title">Стереть</button>
       <span class="sp"></span>
-      <div class="grp" role="group" aria-label="Режим">
-        <button data-v="view" class="on">Просмотр</button>
-        <button data-v="edit">Редактор</button>
-        <button data-v="split">Вместе</button>
+      <div class="grp" role="group" data-i18n-aria="mode">
+        <button data-v="view" class="on" data-i18n="mode.view">Просмотр</button>
+        <button data-v="edit" data-i18n="mode.edit">Редактор</button>
+        <button data-v="split" data-i18n="mode.split">Вместе</button>
       </div>
-      <button id="palette" title="Палитра" aria-haspopup="menu" aria-expanded="false" aria-controls="paletteMenu"><span class="pal-dot"></span></button>
-      <button id="theme" title="Тема"></button>
+      <button id="palette" data-i18n-title="palette" aria-haspopup="menu" aria-expanded="false" aria-controls="paletteMenu"><span class="pal-dot"></span></button>
+      <button id="theme" data-i18n-title="theme"></button>
+      <div class="hd"></div>
+      <button id="lang" data-i18n-title="lang" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu"></button>
       <input type="file" id="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
     </header>
 
-    <div class="tb" id="tb" role="toolbar" aria-label="Форматирование">
-      <button data-a="bold" title="Жирный (Ctrl+B)">B</button>
-      <button data-a="italic" title="Курсив (Ctrl+I)"><i>I</i></button>
-      <button data-a="strike" title="Зачёркнутый"><s>S</s></button>
-      <button data-a="code" title="Код">&lt;/&gt;</button>
-      <button data-a="h1" title="Заголовок 1">H1</button>
-      <button data-a="h2" title="Заголовок 2">H2</button>
-      <button data-a="h3" title="Заголовок 3">H3</button>
-      <button data-a="ul" title="Маркированный список">•</button>
-      <button data-a="ol" title="Нумерованный список">1.</button>
-      <button data-a="task" title="Чекбокс">☐</button>
-      <button data-a="quote" title="Цитата">❝</button>
-      <button data-a="codeblock" title="Блок кода">{ }</button>
-      <button data-a="link" title="Ссылка (Ctrl+K)">🔗</button>
-      <button data-a="image" title="Картинка">🖼</button>
-      <button data-a="table" title="Таблица">▦</button>
-      <button data-a="hr" title="Разделитель">—</button>
+    <div class="tb" id="tb" role="toolbar" data-i18n-aria="tb">
+      <button data-a="bold" data-i18n-title="tb.bold">B</button>
+      <button data-a="italic" data-i18n-title="tb.italic"><i>I</i></button>
+      <button data-a="strike" data-i18n-title="tb.strike"><s>S</s></button>
+      <button data-a="code" data-i18n-title="tb.code">&lt;/&gt;</button>
+      <button data-a="h1" data-i18n-title="tb.h1">H1</button>
+      <button data-a="h2" data-i18n-title="tb.h2">H2</button>
+      <button data-a="h3" data-i18n-title="tb.h3">H3</button>
+      <button data-a="ul" data-i18n-title="tb.ul">•</button>
+      <button data-a="ol" data-i18n-title="tb.ol">1.</button>
+      <button data-a="task" data-i18n-title="tb.task">☐</button>
+      <button data-a="quote" data-i18n-title="tb.quote">❝</button>
+      <button data-a="codeblock" data-i18n-title="tb.codeblock">{ }</button>
+      <button data-a="link" data-i18n-title="tb.link">🔗</button>
+      <button data-a="image" data-i18n-title="tb.image">🖼</button>
+      <button data-a="table" data-i18n-title="tb.table">▦</button>
+      <button data-a="hr" data-i18n-title="tb.hr">—</button>
     </div>
 
     <main id="main">
@@ -66,42 +70,43 @@
         <div class="editor-box">
           <div class="hl-layer" id="hl" aria-hidden="true"></div>
           <div class="gutter" id="gutter" aria-hidden="true"></div>
-          <textarea id="ed" spellcheck="false" aria-label="Markdown" placeholder="Начните писать…"></textarea>
+          <textarea id="ed" spellcheck="false" aria-label="Markdown" data-i18n-placeholder="editor.placeholder" placeholder="Начните писать…"></textarea>
         </div>
       </section>
       <section class="pane" id="pvp">
         <div id="pv">
-          <div class="md" id="out" contenteditable="true" spellcheck="false" aria-label="Просмотр с возможностью редактирования"></div>
+          <div class="md" id="out" contenteditable="true" spellcheck="false" data-i18n-aria="preview.aria"></div>
         </div>
       </section>
       <div class="restore-wrap">
-        <button class="restore" id="restore">Восстановить<span id="restoreName"></span></button>
+        <button class="restore" id="restore" data-i18n="restore">Восстановить<span id="restoreName"></span></button>
       </div>
     </main>
 
     <footer>
-      <span id="pos">Стр 1, Ст 1</span>
+      <span id="pos"></span>
       <span id="stats"></span>
       <span id="bound"></span>
       <span class="sp"></span>
-      <label class="width-ctl" title="Ширина текста в просмотре">
+      <label class="width-ctl" data-i18n="width" data-i18n-title="width.title">
         Ширина
         <input type="range" id="width" min="35" max="80" step="5" value="50">
-        <output id="widthOut">35%</output>
+        <output id="widthOut">50%</output>
       </label>
       <span id="state">—</span>
     </footer>
     <div class="toast" id="toast"></div>
-    <div id="paletteMenu" role="menu" aria-label="Палитра" hidden></div>
+    <div id="paletteMenu" role="menu" data-i18n-aria="palette" hidden></div>
+    <div id="langMenu" role="menu" data-i18n-aria="lang" hidden></div>
 
     <dialog id="newDialog">
       <form method="dialog">
-        <h2>Новый файл</h2>
+        <h2 data-i18n="dlg.title">Новый файл</h2>
         <div class="dialog-actions">
-          <button value="md">Markdown<span>.md</span></button>
-          <button value="txt">Текст<span>.txt</span></button>
+          <button value="md" data-i18n="dlg.md">Markdown<span>.md</span></button>
+          <button value="txt" data-i18n="dlg.txt">Текст<span>.txt</span></button>
         </div>
-        <button value="" class="dialog-cancel">Отмена</button>
+        <button value="" class="dialog-cancel" data-i18n="dlg.cancel">Отмена</button>
       </form>
     </dialog>
 
