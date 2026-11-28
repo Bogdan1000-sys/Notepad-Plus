@@ -8,6 +8,16 @@ export const canConvertBack = Boolean(TurndownService);
 
 if (marked) marked.setOptions({ gfm: true, breaks: false });
 
+/** Marker text of an empty paragraph while converting HTML to Markdown (letters only: Turndown never escapes it). */
+const GAP = 'NPGAPMARK';
+
+/** Empty <p> directly in the preview root: only whitespace / <br> inside, no images or inputs. */
+const isGap = (node) =>
+  node.nodeName === 'P' &&
+  node.parentNode?.id === 'turndown-root' &&
+  node.textContent.replace(/\u00a0/g, ' ').trim() === '' &&
+  !node.querySelector('img, input, hr, table');
+
 let turndown = null;
 if (canConvertBack) {
   turndown = new TurndownService({
@@ -16,19 +26,49 @@ if (canConvertBack) {
     bulletListMarker: '-',
     emDelimiter: '*',
     hr: '---',
+    // Turndown copies this option when it is created, so it has to be passed here
+    blankReplacement: (content, node) => (isGap(node) ? `\n\n${GAP}\n\n` : node.isBlock ? '\n\n' : ''),
   });
   if (turndownPluginGfm) turndown.use(turndownPluginGfm.gfm);
+
+  // An empty top-level paragraph (extra Enter presses in the preview) is written as a marker,
+  // which htmlToMd() then turns into one extra blank line.
+  turndown.addRule('emptyParagraph', { filter: isGap, replacement: () => `\n\n${GAP}\n\n` });
 }
 
 /** Markdown → безопасный HTML. */
 export function mdToHtml(md) {
   if (!marked || !DOMPurify) return `<pre>${esc(md)}</pre>`;
-  return DOMPurify.sanitize(marked.parse(md));
+  return DOMPurify.sanitize(marked.parser(withGaps(marked.lexer(md))));
 }
 
-/** HTML → Markdown. */
+/**
+ * Markdown collapses any run of blank lines into one separator. Here each blank line beyond that
+ * single separator becomes an empty paragraph, so the preview keeps the gaps seen in the source.
+ * Runs at the very start and end of the document are ignored.
+ */
+function withGaps(tokens) {
+  const out = [];
+  out.links = tokens.links;
+  const last = tokens.findLastIndex((t) => t.type !== 'space');
+  tokens.forEach((token, i) => {
+    out.push(token);
+    if (token.type === 'space' || i >= last) return;
+    // Blank lines after a block: the newlines that end its own raw text (headings, tables and rules
+    // swallow them) plus the following space token. Two newlines are the normal separator.
+    const next = tokens[i + 1];
+    const newlines = token.raw.match(/\n*$/)[0].length + (next.type === 'space' ? next.raw.split('\n').length - 1 : 0);
+    for (let k = 2; k < newlines; k++) out.push({ type: 'html', raw: '', block: true, text: '<p><br></p>\n' });
+  });
+  return out;
+}
+
+/** HTML → Markdown. Each empty paragraph between blocks becomes one extra blank line. */
 export function htmlToMd(html) {
-  return turndown.turndown(html);
+  return turndown.turndown(html)
+    .replace(new RegExp(`^(?:${GAP}\\s*)+`), '') // gaps at the start / end of the document are dropped
+    .replace(new RegExp(`(?:\\s*${GAP})+$`), '')
+    .replace(new RegExp(`\\n\\n${GAP}`, 'g'), '\n');
 }
 
 /**
