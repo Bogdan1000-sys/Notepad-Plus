@@ -14,6 +14,7 @@ ed.parentElement.appendChild(mirror);
 const COPIED_STYLES = [
   'fontFamily', 'fontSize', 'fontWeight', 'lineHeight',
   'letterSpacing', 'tabSize', 'paddingLeft', 'paddingRight',
+  'fontStyle', 'wordSpacing', 'fontVariantLigatures', 'fontFeatureSettings',
 ];
 
 let frame = 0;
@@ -30,7 +31,9 @@ function measureLines() {
   if (!ed.clientWidth) return null;
   const cs = getComputedStyle(ed);
   COPIED_STYLES.forEach((p) => { mirror.style[p] = cs[p]; });
-  mirror.style.width = `${ed.clientWidth}px`;
+  
+  const scrollbar = ed.offsetWidth - ed.clientWidth;
+  mirror.style.width = `${ed.getBoundingClientRect().width - scrollbar}px`;
 
   const frag = document.createDocumentFragment();
   for (const line of ed.value.split('\n')) {
@@ -103,5 +106,6 @@ export function initLineNumbers() {
 
   new ResizeObserver(schedule).observe(ed); // смена ширины, режима, переноса
   document.fonts?.ready.then(schedule);     // шрифт загрузился — метрики изменились
+  document.fonts?.addEventListener('loadingdone', schedule); // шрифт мог догрузиться уже после открытия файла
   schedule();
 }

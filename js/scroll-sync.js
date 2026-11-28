@@ -1,6 +1,5 @@
 /** Синхронная прокрутка по карте «блок просмотра ↔ строки исходника». */
 import { el } from './dom.js';
-import { blockRanges } from './markdown.js';
 import { layout, onLayout } from './line-numbers.js';
 
 const ed = el.editor;
@@ -18,21 +17,20 @@ function buildAnchors() {
   const edMax = maxScroll(ed);
   const points = [{ p: 0, e: 0 }];
 
-  const blocks = blockRanges(ed.value);
-  const nodes = el.preview.children;
+  const nodes = [...el.preview.children].filter((n) => n.dataset.ls !== undefined);
   const { heights, paddingTop } = layout;
 
-  // Если блоки не совпали по числу (правка в просмотре, html-вставки), остаётся пропорциональная прокрутка
-  if (blocks.length && blocks.length === nodes.length && heights.length) {
+  // Блоки без номеров строк (структура разошлась): остаётся пропорциональная прокрутка
+  if (nodes.length && heights.length) {
     const prefix = [0];
     heights.forEach((h, i) => { prefix[i + 1] = prefix[i] + h; });
     const editorY = (line) => paddingTop + prefix[Math.min(Math.max(line, 0), heights.length)];
     const origin = pv.getBoundingClientRect().top - pv.scrollTop; // координаты внутри содержимого
 
-    blocks.forEach((block, i) => {
-      const r = nodes[i].getBoundingClientRect();
-      points.push({ p: r.top - origin, e: editorY(block.start) });
-      points.push({ p: r.bottom - origin, e: editorY(block.end + 1) });
+    nodes.forEach((node) => {
+      const r = node.getBoundingClientRect();
+      points.push({ p: r.top - origin, e: editorY(+node.dataset.ls) });
+      points.push({ p: r.bottom - origin, e: editorY(+node.dataset.le + 1) });
     });
   }
 

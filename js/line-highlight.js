@@ -1,6 +1,5 @@
 /** Подсветка в редакторе строк, соответствующих выбранному блоку в просмотре. */
 import { el, $ } from './dom.js';
-import { blockRanges } from './markdown.js';
 import { layout, onLayout } from './line-numbers.js';
 
 const bar = document.createElement('div');
@@ -39,24 +38,22 @@ function topBlocks(root) {
   return groups;
 }
 
-/** Finds the top-level block (and the list item, for lists) that contains the node. */
-function locate(node, offset) {
+/** Диапазон строк блока (или пункта списка), в котором лежит узел. Берётся из data-ls/data-le. */
+function rangeAt(node, offset) {
   const root = el.preview;
-  if (node === root) node = root.childNodes[Math.min(offset, root.childNodes.length - 1)];
-  let top = node;
-  while (top && top.parentNode !== root) top = top.parentNode;
-  if (!top) return null;
+  if (node === root) node = root.children[Math.min(offset, root.children.length - 1)];
+  let block = node;
+  while (block && block.parentNode !== root) block = block.parentNode;
+  if (!block || block.nodeType !== 1) return null;
 
-  const index = topBlocks(root).findIndex((group) => group.includes(top));
-  if (index < 0) return null;
-
-  let item = -1;
-  if (top.nodeType === 1 && /^(UL|OL)$/.test(top.tagName)) {
+  let target = block;
+  if (/^(UL|OL)$/.test(block.tagName)) {
     let li = node;
-    while (li && li.parentNode !== top) li = li.parentNode;
-    if (li) item = [...top.children].indexOf(li);
+    while (li && li.parentNode !== block) li = li.parentNode;
+    if (li?.dataset?.ls !== undefined) target = li;
   }
-  return { index, item };
+  if (target.dataset.ls === undefined) return null;
+  return { start: +target.dataset.ls, end: +target.dataset.le };
 }
 
 function draw() {
@@ -79,14 +76,9 @@ function update() {
     draw();
     return;
   }
-  const blocks = blockRanges(el.editor.value);
-  const pick = (pos) => {
-    const block = pos && blocks[pos.index];
-    return block && ((pos.item >= 0 && block.items?.[pos.item]) || block);
-  };
-  const a = pick(locate(sel.anchorNode, sel.anchorOffset));
-  const b = pick(locate(sel.focusNode, sel.focusOffset));
-  if (!a || !b) { range = null; draw(); return; } // block not found: better no highlight than a stale one
+  const a = rangeAt(sel.anchorNode, sel.anchorOffset);
+  const b = rangeAt(sel.focusNode, sel.focusOffset);
+  if (!a || !b) { range = null; draw(); return; }
   range = { start: Math.min(a.start, b.start), end: Math.max(a.end, b.end) };
   draw();
 }

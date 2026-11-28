@@ -57,3 +57,32 @@ export function blockRanges(md) {
   }
   return blocks;
 }
+
+/** Элемент, который попадёт в Markdown. Пустые <p><br></p> из contenteditable Turndown выбрасывает. */
+const isContent = (node) =>
+  node.matches('hr, img, table') || node.textContent.trim() !== '' || Boolean(node.querySelector('img, input, hr'));
+
+function setRange(node, range) {
+  node.dataset.ls = range.start;
+  node.dataset.le = range.end;
+}
+
+/**
+ * Записывает в элементы просмотра номера строк исходника: data-ls и data-le (у пунктов списка тоже).
+ * Если структура просмотра и исходника разошлась, разметка снимается: лучше без подсветки, чем с неверной.
+ */
+export function tagBlocks(root, md) {
+  for (const node of root.children) {
+    delete node.dataset.ls;
+    delete node.dataset.le;
+  }
+  const blocks = blockRanges(md);
+  const nodes = [...root.children].filter(isContent);
+  if (blocks.length !== nodes.length) return false;
+
+  nodes.forEach((node, i) => {
+    setRange(node, blocks[i]);
+    blocks[i].items?.forEach((range, j) => { if (node.children[j]) setRange(node.children[j], range); });
+  });
+  return true;
+}

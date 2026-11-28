@@ -1,6 +1,6 @@
 /** Состояние документа: рендер просмотра, статистика, автосохранение, синхронизация панелей. */
 import { el } from './dom.js';
-import { mdToHtml, htmlToMd, canConvertBack } from './markdown.js';
+import { mdToHtml, htmlToMd, canConvertBack, tagBlocks } from './markdown.js';
 import { loadDoc, saveDoc } from './storage.js';
 import { t, onLangChange } from './i18n.js';
 
@@ -16,6 +16,7 @@ export function renderPreview() {
     a.rel = 'noopener noreferrer';
   });
   el.preview.querySelectorAll('input[type=checkbox]').forEach((c) => { c.disabled = false; });
+  tagBlocks(el.preview, el.editor.value);
 }
 
 export function updateStats() {
@@ -78,6 +79,7 @@ function syncFromPreview() {
   const top = el.editor.scrollTop;
   el.editor.value = htmlToMd(el.preview.innerHTML);
   el.editor.scrollTop = top;
+  tagBlocks(el.preview, el.editor.value);
   el.editor.dispatchEvent(new Event('textset'));
   updateStats();
   persist();
