@@ -2,7 +2,8 @@
 #pv {
   flex: 1;
   overflow: auto;
-  padding: 20px 32px 60px;
+  padding: 20px 32px var(--caret-room);
+  scroll-padding-bottom: var(--caret-room);
   background: var(--panel);
 
   & .md {
@@ -24,7 +25,7 @@
     &::after { right: -20px; }
   }
 }
-@media (max-width: 700px) { #pv { padding: 14px 16px 40px; } }
+@media (max-width: 700px) { #pv { padding: 14px 16px var(--caret-room); } }
 
 .md {
   width: var(--md-width, 70%); /* max-width: 68ch; */

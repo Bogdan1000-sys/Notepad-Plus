@@ -1,3 +1,6 @@
+/* Free space below the text: the caret stops this far from the bottom edge while typing */
+:root { --caret-room: 96px; }
+
 /* Раскладка: шапка, панель форматирования, рабочая область, подвал */
 header {
   display: flex;
@@ -48,7 +51,8 @@ main { position: relative; display: flex; flex: 1; gap: 12px; min-height: 0; pad
 #ed {
   flex: 1;
   width: 100%;
-  padding: 20px 24px;
+  padding: 20px 24px var(--caret-room);
+  scroll-padding-bottom: var(--caret-room); /* keeps the caret off the bottom edge */
   font: 400 14px/1.65 var(--mono);
   color: var(--ink);
   background: transparent; /* background: var(--panel); */
@@ -136,5 +140,5 @@ body[data-view="view"] .pane + .pane { border: 0; } */
 @media (max-width: 700px) {
   body[data-view="split"] main { flex-direction: column; }
   main { padding: 8px; gap: 8px; }
-  #ed { padding: 14px; }
+  #ed { padding: 14px 14px var(--caret-room); }
 }
