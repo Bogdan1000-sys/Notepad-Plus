@@ -1,21 +1,30 @@
 /** Пустой редактор: ничего не открыто, доступны только «Новый» и «Открыть». */
-import { el, $, $$ } from './dom.js';
-import { loadDoc, clearDoc } from './storage.js';
-import { restoreLast, flushPending, updateTitle, isDirty, discardPending } from './editor.js';
+import { el, $, $$, esc } from './dom.js';
+import { loadDocs, deleteDoc } from './storage.js';
+import { restoreDoc, getDocId, flushPending, updateTitle, isDirty, discardPending } from './editor.js';
 import { resetBinding } from './files.js';
 import { canConvertBack } from './markdown.js';
-import { t, onLangChange } from './i18n.js';
+import { KEYS } from './config.js';
+import { t, onLangChange, getLang } from './i18n.js';
 
 const ALWAYS_ENABLED = new Set(['open', 'new', 'theme', 'palette', 'lang']);
 const EMPTY_NAME = 'untitled.txt';
 
 export const isEmpty = () => document.body.dataset.screen === 'empty';
 
-/** Кнопка «Восстановить»: имя последнего сохранённого файла или «нет сохранённого». */
-function refreshRestore() {
-  const doc = loadDoc();
-  $('#restore').disabled = !doc;
-  $('#restoreName').textContent = doc ? doc.name : t('restore.none');
+/** Список «Недавние»: автосохранённые документы, новые сверху. */
+function renderRecent() {
+  const docs = loadDocs();
+  const fmt = { dateStyle: 'short', timeStyle: 'short' };
+  $('#recentEmpty').hidden = docs.length > 0;
+  $('#recentList').innerHTML = docs.map((d) => `
+    <li>
+      <button class="recent-open" data-id="${d.id}">
+        <span class="recent-name">${esc(d.name)}</span>
+        <span class="recent-meta">${new Date(d.ts).toLocaleString(getLang(), fmt)}</span>
+      </button>
+      <button class="recent-del" data-id="${d.id}" title="${esc(t('recent.del'))}">×</button>
+    </li>`).join('');
 }
 
 /** Блокирует или разблокирует интерфейс по текущему состоянию. */
@@ -41,7 +50,7 @@ export function showEmpty() {
   el.state.textContent = '';
   el.editor.dispatchEvent(new Event('textset'));
   updateTitle();
-  refreshRestore();
+  renderRecent();
 }
 
 /** «Закрыть»: сохраняет автосохранение и возвращает пустой редактор. */
@@ -56,8 +65,8 @@ export function closeFile() {
 export function eraseFile() {
   if (!confirm(t('confirm.erase'))) return;
   discardPending();
-  clearDoc();
-  showEmpty(); // refreshRestore() внутри: «Восстановить» станет неактивной
+  deleteDoc(getDocId());
+  showEmpty(); // renderRecent() внутри: «Восстановить» станет неактивной
 }
 
 export function initEmptyState() {
@@ -66,9 +75,20 @@ export function initEmptyState() {
     attributes: true,
     attributeFilter: ['data-screen'],
   });
-  $('#restore').addEventListener('click', restoreLast);
+  
+  $('#recentList').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-id]');
+    if (!btn) return;
+    if (!btn.classList.contains('recent-del')) { restoreDoc(btn.dataset.id); return; }
+    if (!confirm(t('confirm.recentDel'))) return;
+    deleteDoc(btn.dataset.id);
+    renderRecent();
+  });
+  // другая вкладка изменила список, пока тут пустой экран
+  window.addEventListener('storage', (e) => { if (e.key === KEYS.docs && isEmpty()) renderRecent(); });
+
   applyLock();
-  refreshRestore();
-  onLangChange(refreshRestore);
+  renderRecent();
+  onLangChange(renderRecent);
   updateTitle();
 }

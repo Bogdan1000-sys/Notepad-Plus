@@ -13,20 +13,42 @@ export const store = {
   },
 };
 
-/** @returns {{text: string, name: string} | null} */
-export function loadDoc() {
+const MAX_RECENT = 10;
+
+export const newDocId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/** @returns {{id: string, text: string, name: string, ts: number}[]} новые сверху */
+export function loadDocs() {
   try {
-    const doc = JSON.parse(store.get(KEYS.doc));
-    return doc && typeof doc.text === 'string' && doc.text.trim() ? doc : null;
+    const list = JSON.parse(store.get(KEYS.docs));
+    if (!Array.isArray(list)) return [];
+    return list.filter((d) => d && typeof d.id === 'string' && typeof d.text === 'string' && d.text.trim());
   } catch {
-    return null;
+    return [];
   }
 }
 
-export function saveDoc(doc) {
-  return store.set(KEYS.doc, JSON.stringify(doc));
+/** Обновляет запись документа и поднимает её наверх. При нехватке места выбрасывает самые старые. */
+export function saveDoc({ id, text, name }) {
+  const list = [{ id, text, name, ts: Date.now() }, ...loadDocs().filter((d) => d.id !== id)].slice(0, MAX_RECENT);
+  while (!store.set(KEYS.docs, JSON.stringify(list))) {
+    if (list.length <= 1) return false;
+    list.pop();
+  }
+  return true;
 }
 
-export function clearDoc() {
-  return store.remove(KEYS.doc);
+export function deleteDoc(id) {
+  return store.set(KEYS.docs, JSON.stringify(loadDocs().filter((d) => d.id !== id)));
 }
+
+/** Разовый перенос старого автосохранения (один документ) в список. */
+(function migrateOldDoc() {
+  try {
+    const old = JSON.parse(store.get(KEYS.doc));
+    if (old && typeof old.text === 'string' && old.text.trim()) {
+      saveDoc({ id: newDocId(), text: old.text, name: old.name || 'untitled.md' });
+    }
+  } catch { /* ignore */ }
+  store.remove(KEYS.doc);
+})();

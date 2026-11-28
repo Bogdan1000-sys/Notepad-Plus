@@ -3,7 +3,7 @@ import { el } from './dom.js';
 import { onPreviewInput } from './editor.js';
 import { canConvertBack } from './markdown.js';
 import { richActions } from './rich-actions.js';
-import { TAB_CHAR } from './keyboard.js';
+import { TAB_CHAR, formatShortcut } from './keyboard.js';
 
 export function initPreviewEditing() {
   const { preview } = el;
@@ -40,6 +40,15 @@ export function initPreviewEditing() {
       document.execCommand('insertText', false, TAB_CHAR);
       return;
     }
+
+    const fmt = formatShortcut(e);
+    if (fmt) {
+      e.preventDefault();
+      richActions[fmt]();
+      onPreviewInput();
+      return;
+    }
+
     const isLink = (e.ctrlKey || e.metaKey) && !e.shiftKey && ['k', 'л'].includes(e.key.toLowerCase());
     if (isLink) {
       e.preventDefault();

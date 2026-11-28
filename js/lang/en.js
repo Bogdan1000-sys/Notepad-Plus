@@ -18,15 +18,15 @@ export const en = {
   // Formatting toolbar
   tb: 'Formatting',
   'tb.bold': 'Bold (Ctrl+B)', 'tb.italic': 'Italic (Ctrl+I)', 'tb.strike': 'Strikethrough',
-  'tb.code': 'Code', 'tb.h1': 'Heading 1', 'tb.h2': 'Heading 2', 'tb.h3': 'Heading 3',
+  'tb.code': 'Code (Ctrl+/)', 'tb.h1': 'Heading 1 (Alt+1)', 'tb.h2': 'Heading 2 (Alt+2)', 'tb.h3': 'Heading 3 (Alt+3)',
   'tb.ul': 'Bulleted list', 'tb.ol': 'Numbered list', 'tb.task': 'Checkbox',
   'tb.quote': 'Quote', 'tb.codeblock': 'Code block', 'tb.link': 'Link (Ctrl+K)',
-  'tb.image': 'Image', 'tb.table': 'Table', 'tb.hr': 'Divider',
+  'tb.image': 'Image', 'tb.table': 'Table', 'tb.hr': 'Divider (Alt+H)',
 
   // Workspace and footer
   'editor.placeholder': 'Start writing…',
   'preview.aria': 'Preview (editable)',
-  restore: 'Restore', 'restore.none': 'nothing saved',
+  recent: 'Recent', 'recent.del': 'Remove from list', 'restore.none': 'nothing saved',
   width: 'Width', 'width.title': 'Text width in preview',
   pos: 'Ln {line}, Col {col}',
   stats: '{words} words · {chars} characters · {lines} lines · ~{min} min read',
@@ -49,6 +49,7 @@ export const en = {
   'confirm.new': 'Clear the document? Unsaved text will be lost.',
   'confirm.close': 'You have unsaved changes. They will remain only in the browser autosave. Close the file?',
   'confirm.erase': 'Erase the file from browser memory? The autosaved copy will be deleted permanently. The file on disk will not change.',
+  'confirm.recentDel': 'Remove this document from the list? Its autosaved copy will be deleted.',
 
   // Formatting placeholders
   'ph.bold': 'bold', 'ph.italic': 'italic', 'ph.text': 'text', 'ph.code': 'code',

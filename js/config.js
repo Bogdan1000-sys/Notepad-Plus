@@ -1,6 +1,7 @@
 /** Ключи localStorage. */
 export const KEYS = {
   doc: 'mdedit:doc',
+  docs: 'mdedit:docs',
   view: 'mdedit:view',
   theme: 'mdedit:theme',
   width: 'mdedit:width',

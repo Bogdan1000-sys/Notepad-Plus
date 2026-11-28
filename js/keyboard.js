@@ -40,8 +40,21 @@ function handleEnter(e) {
   replaceRange(p, p, text, p + text.length, p + text.length);
 }
 
+/** Сочетания форматирования → имя действия (по e.code, не зависит от раскладки). */
+export function formatShortcut(e) {
+  if (e.shiftKey) return null;
+  const mod = e.ctrlKey || e.metaKey;
+  if (mod && !e.altKey && e.code === 'Slash') return 'code';
+  if (e.altKey && !mod) return { KeyH: 'hr', Digit1: 'h1', Digit2: 'h2', Digit3: 'h3', Slash: 'codeblock', KeyT: 'table' }[e.code] ?? null;
+  return null;
+}
+
 function editorShortcuts(e) {
   const mod = e.ctrlKey || e.metaKey;
+  const fmt = formatShortcut(e);
+  
+  if (fmt) { e.preventDefault(); textActions[fmt](); return; }
+
   if (mod && !e.shiftKey && !e.altKey) {
     const key = e.key.toLowerCase();
     // русская раскладка: и = b, ш = i, л = k

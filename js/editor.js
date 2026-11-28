@@ -1,12 +1,14 @@
 /** Состояние документа: рендер просмотра, статистика, автосохранение, синхронизация панелей. */
 import { el } from './dom.js';
 import { mdToHtml, htmlToMd, canConvertBack, tagBlocks } from './markdown.js';
-import { loadDoc, saveDoc } from './storage.js';
+import { loadDocs, saveDoc, newDocId } from './storage.js';
 import { t, onLangChange } from './i18n.js';
 
 const DELAY = { render: 60, sync: 150, save: 400 };
 let renderTimer, syncTimer, saveTimer;
 let savedText = '';
+let docId = newDocId();
+export const getDocId = () => docId;
 
 /** Перерисовывает окно просмотра из текста редактора. */
 export function renderPreview() {
@@ -58,7 +60,7 @@ export function persist() {
       el.state.className = '';
       return;
     }
-    const ok = saveDoc({ text: el.editor.value, name: el.name.value });
+    const ok = saveDoc({ id: docId, text: el.editor.value, name: el.name.value });
     el.state.textContent = ok ? 'Сохранено в браузере' : 'Автосохранение недоступно';
     el.state.className = ok ? 'ok' : '';
   }, DELAY.save);
@@ -109,12 +111,13 @@ export function flushPending() {
     syncFromPreview();
     clearTimeout(saveTimer);
   }
-  if (el.editor.value.trim()) saveDoc({ text: el.editor.value, name: el.name.value });
+  if (el.editor.value.trim()) saveDoc({ id: docId, text: el.editor.value, name: el.name.value });
 }
 
 /** Заменяет весь документ. */
-export function setText(text, name) {
-  document.body.removeAttribute('data-screen'); // любой загруженный документ закрывает стартовый экран
+export function setText(text, name, id) {
+  docId = id || newDocId(); // новый документ — новая запись; восстановленный продолжает свою
+  document.body.removeAttribute('data-screen');
   savedText = ''; // новый документ ещё не записан на диск; файлы с диска пометит markSaved()
   el.editor.value = text;
   el.editor.dispatchEvent(new Event('textset'));
@@ -138,8 +141,8 @@ export function initEditor() {
   });
 }
 
-/** Восстанавливает последний автосохранённый документ. */
-export function restoreLast() {
-  const doc = loadDoc();
-  if (doc) setText(doc.text, doc.name);
+/** Открывает документ из списка «Недавние». */
+export function restoreDoc(id) {
+  const doc = loadDocs().find((d) => d.id === id);
+  if (doc) setText(doc.text, doc.name, doc.id);
 }

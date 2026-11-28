@@ -5,6 +5,7 @@ import { KEYS } from './config.js';
 
 import { flushPending, isDirty } from './editor.js';
 import { isEmpty } from './empty-state.js';
+import { captureScroll, restoreScroll } from './scroll-sync.js';
 
 let ready = false; // пока не закончилась initView, ширину не пересчитываем
 let heldPx = 0; // ширина текста в просмотре в px, которую нужно сохранять
@@ -25,6 +26,7 @@ function keepPixelWidth(px) {
 }
 
 export function setView(view) {
+  if (ready) captureScroll(); // remember the reading position while the old layout is still there
   const prevHadPreview = document.body.dataset.view !== 'edit';
   // Запоминаем ширину только если просмотр был виден. В режиме «Редактор» значение остаётся прежним
   if (ready && prevHadPreview) heldPx = el.preview.getBoundingClientRect().width;
@@ -35,6 +37,7 @@ export function setView(view) {
 
   // Пересчитываем только при включении «Просмотр» или «Вместе»
   if (ready && view !== 'edit' && heldPx) keepPixelWidth(heldPx);
+  if (ready) restoreScroll();
 }
 
 function applyTheme(theme, el) {
