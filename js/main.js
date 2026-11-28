@@ -11,6 +11,7 @@ import { initEmptyState, closeFile } from './empty-state.js';
 import { askNewFileType } from './new-dialog.js';
 import { initLineHighlight } from './line-highlight.js';
 import { initScrollSync } from './scroll-sync.js';
+import { initPalette } from './palette.js';
 
 async function newDocument() {
   const type = await askNewFileType();
@@ -32,6 +33,7 @@ function initHeader() {
 }
 
 initView();
+initPalette();
 initEditor();
 initLineNumbers();
 initToolbar();

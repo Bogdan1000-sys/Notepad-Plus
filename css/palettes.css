@@ -1,0 +1,637 @@
+/* Colour palettes. Every palette defines both a light and a dark variant via light-dark():
+   the variant is picked by color-scheme, which tokens.css sets from the system or from data-theme.
+   The "classic" palette for the page itself lives in tokens.css; here it is only defined
+   for its menu preview. This file must stay loaded after tokens.css (equal specificity, order wins). */
+
+/* Классика — Рабочий настрой */
+.pal-item[data-palette="classic"] {
+  --bg: light-dark(#f3f5f7, #12171d);
+  --panel: light-dark(#ffffff, #171d25);
+  --bar: light-dark(#e7ebef, #1e2630);
+  --ink: light-dark(#1c2430, #dde3ea);
+  --mute: light-dark(#66707e, #8793a3);
+  --line: light-dark(#d5dbe2, #2c3643);
+  --acc: light-dark(#0b7a85, #4fd1c5);
+  --acc-ink: light-dark(#ffffff, #0c1a1a);
+  --code: light-dark(#eaeef2, #222c38);
+  --sel: light-dark(#bfe6ea, #1f4a50);
+  --desk: light-dark(#dde2e8, #0c1015);
+}
+
+/* Океан — Спокойствие */
+:root[data-palette="ocean"],
+.pal-item[data-palette="ocean"] {
+  --bg: light-dark(#f2f6fb, #0d1726);
+  --panel: light-dark(#ffffff, #121f33);
+  --bar: light-dark(#e4edf7, #172840);
+  --ink: light-dark(#14233a, #dbe6f5);
+  --mute: light-dark(#5a6b82, #8a9bb5);
+  --line: light-dark(#cfdbea, #243a58);
+  --acc: light-dark(#1a5fb4, #5aa9ff);
+  --acc-ink: light-dark(#ffffff, #06182e);
+  --code: light-dark(#e8eff8, #1a2b45);
+  --sel: light-dark(#bcd7f5, #1f4a7a);
+  --desk: light-dark(#d8e3f0, #08101c);
+}
+
+/* Хвоя — Фокус */
+:root[data-palette="forest"],
+.pal-item[data-palette="forest"] {
+  --bg: light-dark(#f3f6f1, #0f1712);
+  --panel: light-dark(#fcfdfb, #141e18);
+  --bar: light-dark(#e5ebe1, #1a2720);
+  --ink: light-dark(#1d2a20, #dde8df);
+  --mute: light-dark(#627060, #8a9d8e);
+  --line: light-dark(#d2dccf, #283a2e);
+  --acc: light-dark(#2f7d4f, #6fcf97);
+  --acc-ink: light-dark(#ffffff, #07180e);
+  --code: light-dark(#e8eee5, #1d2b22);
+  --sel: light-dark(#c4e5cf, #23503a);
+  --desk: light-dark(#dae3d6, #0a100c);
+}
+
+/* Закат — Тепло */
+:root[data-palette="sunset"],
+.pal-item[data-palette="sunset"] {
+  --bg: light-dark(#fbf4ef, #1a1210);
+  --panel: light-dark(#fffdfb, #211715);
+  --bar: light-dark(#f5e6dc, #2b1d1a);
+  --ink: light-dark(#2e1d17, #f3e4dc);
+  --mute: light-dark(#765e54, #b09488);
+  --line: light-dark(#ecd6c8, #3d2a25);
+  --acc: light-dark(#c2410c, #ff8a5b);
+  --acc-ink: light-dark(#ffffff, #2a0e03);
+  --code: light-dark(#f6e9e0, #2d1f1b);
+  --sel: light-dark(#fbd3bb, #5a2d1a);
+  --desk: light-dark(#efdccf, #120c0a);
+}
+
+/* Сакура — Нежность */
+:root[data-palette="sakura"],
+.pal-item[data-palette="sakura"] {
+  --bg: light-dark(#fcf3f6, #1a1015);
+  --panel: light-dark(#fffdfd, #21151b);
+  --bar: light-dark(#f8e3ea, #2b1b23);
+  --ink: light-dark(#2f1d25, #f5e3ea);
+  --mute: light-dark(#7a5d66, #b3949f);
+  --line: light-dark(#efd3dc, #402a34);
+  --acc: light-dark(#c2255c, #ff7fa8);
+  --acc-ink: light-dark(#ffffff, #2c0714);
+  --code: light-dark(#f9e8ee, #2e1e26);
+  --sel: light-dark(#f9c9d9, #5c2640);
+  --desk: light-dark(#f0dbe3, #120a0e);
+}
+
+/* Лаванда — Мечтательность */
+:root[data-palette="lavender"],
+.pal-item[data-palette="lavender"] {
+  --bg: light-dark(#f6f3fb, #141020);
+  --panel: light-dark(#fefdff, #1a1529);
+  --bar: light-dark(#ece6f6, #231c37);
+  --ink: light-dark(#231c33, #e7e1f5);
+  --mute: light-dark(#675f7e, #9a90b5);
+  --line: light-dark(#ddd5ee, #342b4f);
+  --acc: light-dark(#6d3fc4, #b794f6);
+  --acc-ink: light-dark(#ffffff, #1a0b36);
+  --code: light-dark(#eee9f7, #251e3a);
+  --sel: light-dark(#d8c9f5, #43307a);
+  --desk: light-dark(#e1daef, #0d0a17);
+}
+
+/* Кофе — Уют */
+:root[data-palette="coffee"],
+.pal-item[data-palette="coffee"] {
+  --bg: light-dark(#f5efe8, #17110d);
+  --panel: light-dark(#fffaf4, #1e1712);
+  --bar: light-dark(#eaded0, #281e17);
+  --ink: light-dark(#2b2018, #ecdfd1);
+  --mute: light-dark(#716456, #a8978a);
+  --line: light-dark(#dccbb8, #3b2d22);
+  --acc: light-dark(#8a5230, #d9a066);
+  --acc-ink: light-dark(#ffffff, #251405);
+  --code: light-dark(#efe4d6, #2b2119);
+  --sel: light-dark(#e8cfae, #5a3d22);
+  --desk: light-dark(#e0d2c1, #100b08);
+}
+
+/* Сепия — Чтение */
+:root[data-palette="sepia"],
+.pal-item[data-palette="sepia"] {
+  --bg: light-dark(#f4ecd8, #1c1812);
+  --panel: light-dark(#fbf5e6, #231e16);
+  --bar: light-dark(#eadfc4, #2c261c);
+  --ink: light-dark(#3b3226, #d9ceb4);
+  --mute: light-dark(#75684f, #9c9078);
+  --line: light-dark(#d9cdae, #3a3327);
+  --acc: light-dark(#9a5b13, #d6a24a);
+  --acc-ink: light-dark(#ffffff, #241702);
+  --code: light-dark(#efe5cc, #2c261c);
+  --sel: light-dark(#ecd79b, #54431f);
+  --desk: light-dark(#e3d7b8, #14110c);
+}
+
+/* Графит — Строгость */
+:root[data-palette="graphite"],
+.pal-item[data-palette="graphite"] {
+  --bg: light-dark(#f4f4f5, #111113);
+  --panel: light-dark(#ffffff, #18181b);
+  --bar: light-dark(#e8e8ea, #202024);
+  --ink: light-dark(#18181b, #e6e6ea);
+  --mute: light-dark(#66666e, #8e8e98);
+  --line: light-dark(#d8d8dc, #2f2f35);
+  --acc: light-dark(#3f3f46, #d4d4dc);
+  --acc-ink: light-dark(#ffffff, #111113);
+  --code: light-dark(#ececee, #232327);
+  --sel: light-dark(#d0d0d6, #3a3a44);
+  --desk: light-dark(#dcdce0, #0a0a0c);
+}
+
+/* Неон — Энергия */
+:root[data-palette="neon"],
+.pal-item[data-palette="neon"] {
+  --bg: light-dark(#f7f2ff, #0b0716);
+  --panel: light-dark(#ffffff, #110b21);
+  --bar: light-dark(#ece3ff, #1a1132);
+  --ink: light-dark(#1b1030, #eae6ff);
+  --mute: light-dark(#605580, #9488c0);
+  --line: light-dark(#dccff7, #2d2058);
+  --acc: light-dark(#a21caf, #ff5ce1);
+  --acc-ink: light-dark(#ffffff, #1a0016);
+  --code: light-dark(#f1e9ff, #1c1236);
+  --sel: light-dark(#f3c9f7, #4a1a5c);
+  --desk: light-dark(#e4d9fb, #060310);
+}
+
+
+/* Арктика — Свежесть */
+:root[data-palette="arctic"],
+.pal-item[data-palette="arctic"] {
+  --bg: light-dark(#eff8fc, #101b24);
+  --panel: light-dark(#fbfeff, #172630);
+  --bar: light-dark(#dcecf4, #1e303c);
+  --ink: light-dark(#18303e, #dcecf5);
+  --mute: light-dark(#607d8b, #8ba9b8);
+  --line: light-dark(#c8dfe9, #2b414e);
+  --acc: light-dark(#1685a8, #65d5ed);
+  --acc-ink: light-dark(#ffffff, #08202a);
+  --code: light-dark(#e2f0f6, #203542);
+  --sel: light-dark(#b9e4f1, #245367);
+  --desk: light-dark(#d4e5ed, #0a141c);
+}
+
+/* Мята — Лёгкость */
+:root[data-palette="mint"],
+.pal-item[data-palette="mint"] {
+  --bg: light-dark(#f0f8f3, #101b16);
+  --panel: light-dark(#fcfffd, #17251e);
+  --bar: light-dark(#dceee3, #1d3026);
+  --ink: light-dark(#1c3528, #dcefe2);
+  --mute: light-dark(#648071, #8eaa99);
+  --line: light-dark(#c9e1d1, #2d4637);
+  --acc: light-dark(#15966a, #62d9a2);
+  --acc-ink: light-dark(#ffffff, #082518);
+  --code: light-dark(#e3f1e8, #20372a);
+  --sel: light-dark(#bce8ce, #24583e);
+  --desk: light-dark(#d6e8dc, #0b130e);
+}
+
+/* Лайм — Бодрость */
+:root[data-palette="lime"],
+.pal-item[data-palette="lime"] {
+  --bg: light-dark(#f5f7e9, #171a0e);
+  --panel: light-dark(#fefff8, #202416);
+  --bar: light-dark(#e9edcf, #2a301b);
+  --ink: light-dark(#30351a, #e9edcf);
+  --mute: light-dark(#73794b, #a5aa79);
+  --line: light-dark(#dce2b7, #414a29);
+  --acc: light-dark(#758b16, #c3e85b);
+  --acc-ink: light-dark(#ffffff, #1c2605);
+  --code: light-dark(#eef0d9, #2c321d);
+  --sel: light-dark(#dce9a3, #465b20);
+  --desk: light-dark(#e0e5c5, #101309);
+}
+
+/* Сосна — Уединение */
+:root[data-palette="pine"],
+.pal-item[data-palette="pine"] {
+  --bg: light-dark(#edf3f0, #0c1715);
+  --panel: light-dark(#fafffc, #13211e);
+  --bar: light-dark(#dce8e2, #1a2b27);
+  --ink: light-dark(#19352e, #d8e9e2);
+  --mute: light-dark(#627e75, #88a69b);
+  --line: light-dark(#c6d9d0, #2a4039);
+  --acc: light-dark(#176b54, #54b99a);
+  --acc-ink: light-dark(#ffffff, #06251b);
+  --code: light-dark(#e3ede7, #1e312b);
+  --sel: light-dark(#b8dbcd, #225342);
+  --desk: light-dark(#d3e1d9, #080f0d);
+}
+
+/* Пустыня — Безмятежность */
+:root[data-palette="desert"],
+.pal-item[data-palette="desert"] {
+  --bg: light-dark(#f8f1e5, #1c1710);
+  --panel: light-dark(#fffaf0, #261e15);
+  --bar: light-dark(#eddfc8, #332719);
+  --ink: light-dark(#382b1c, #f0e2c9);
+  --mute: light-dark(#847052, #ae9876);
+  --line: light-dark(#dfcdae, #493824);
+  --acc: light-dark(#b47b32, #e5b66c);
+  --acc-ink: light-dark(#ffffff, #291904);
+  --code: light-dark(#f0e5d0, #34291b);
+  --sel: light-dark(#ead2a3, #634822);
+  --desk: light-dark(#e5d6b9, #130f0a);
+}
+
+/* Рубин — Решительность */
+:root[data-palette="ruby"],
+.pal-item[data-palette="ruby"] {
+  --bg: light-dark(#faf0f1, #1c1014);
+  --panel: light-dark(#fffdfd, #27171d);
+  --bar: light-dark(#f0dce0, #352029);
+  --ink: light-dark(#381b25, #f0dfe3);
+  --mute: light-dark(#825966, #b38d99);
+  --line: light-dark(#e6cbd2, #4b2c37);
+  --acc: light-dark(#b51e43, #ff6688);
+  --acc-ink: light-dark(#ffffff, #300512);
+  --code: light-dark(#f3e3e6, #38212a);
+  --sel: light-dark(#f2bdcb, #63263b);
+  --desk: light-dark(#e8d2d8, #13090d);
+}
+
+/* Изумруд — Роскошь */
+:root[data-palette="emerald"],
+.pal-item[data-palette="emerald"] {
+  --bg: light-dark(#eff5ee, #101913);
+  --panel: light-dark(#fcfffa, #18241b);
+  --bar: light-dark(#dce9d8, #213126);
+  --ink: light-dark(#1c3324, #e0ebdc);
+  --mute: light-dark(#637a62, #92a88d);
+  --line: light-dark(#c8dac3, #304734);
+  --acc: light-dark(#08734b, #55d49a);
+  --acc-ink: light-dark(#ffffff, #062519);
+  --code: light-dark(#e5eee1, #243529);
+  --sel: light-dark(#bde0bd, #24543a);
+  --desk: light-dark(#d6e3d0, #0a100c);
+}
+
+/* Сапфир — Благородство */
+:root[data-palette="sapphire"],
+.pal-item[data-palette="sapphire"] {
+  --bg: light-dark(#f0f2fa, #101322);
+  --panel: light-dark(#fcfcff, #181c30);
+  --bar: light-dark(#dfe3f3, #222943);
+  --ink: light-dark(#202846, #e0e4f6);
+  --mute: light-dark(#626d91, #939fc2);
+  --line: light-dark(#cdd4ea, #303957);
+  --acc: light-dark(#344eaa, #819dff);
+  --acc-ink: light-dark(#ffffff, #0c1534);
+  --code: light-dark(#e6e9f6, #252d49);
+  --sel: light-dark(#c5d0f4, #34477f);
+  --desk: light-dark(#d7ddef, #090c18);
+}
+
+/* Янтарь — Энергичность */
+:root[data-palette="amber"],
+.pal-item[data-palette="amber"] {
+  --bg: light-dark(#fbf5e9, #1c170c);
+  --panel: light-dark(#fffdf7, #282012);
+  --bar: light-dark(#f0e4c9, #342916);
+  --ink: light-dark(#3c2b12, #f4e6c8);
+  --mute: light-dark(#887044, #b69b69);
+  --line: light-dark(#e3d3ae, #4a3a20);
+  --acc: light-dark(#b77908, #f4c45e);
+  --acc-ink: light-dark(#ffffff, #2b1a00);
+  --code: light-dark(#f3e9d2, #362b18);
+  --sel: light-dark(#f1d99e, #61481c);
+  --desk: light-dark(#e9dcc0, #130f08);
+}
+
+/* Медь — Мастерство */
+:root[data-palette="copper"],
+.pal-item[data-palette="copper"] {
+  --bg: light-dark(#f7f0eb, #1b1411);
+  --panel: light-dark(#fffaf6, #261b16);
+  --bar: light-dark(#eadbd0, #33241d);
+  --ink: light-dark(#38251c, #edddd2);
+  --mute: light-dark(#806558, #b19586);
+  --line: light-dark(#ddc8b9, #493329);
+  --acc: light-dark(#a6532d, #e99a70);
+  --acc-ink: light-dark(#ffffff, #2b1005);
+  --code: light-dark(#f0e2d8, #36271f);
+  --sel: light-dark(#edc8ad, #603822);
+  --desk: light-dark(#e4d4c8, #120c09);
+}
+
+/* Золото — Престиж */
+:root[data-palette="gold"],
+.pal-item[data-palette="gold"] {
+  --bg: light-dark(#f8f5e9, #1b190f);
+  --panel: light-dark(#fffef8, #262317);
+  --bar: light-dark(#ede7ce, #332e1c);
+  --ink: light-dark(#383019, #eee7cd);
+  --mute: light-dark(#82764e, #b2a779);
+  --line: light-dark(#ded5b4, #49412a);
+  --acc: light-dark(#a78320, #e8c65b);
+  --acc-ink: light-dark(#ffffff, #292006);
+  --code: light-dark(#f0ead5, #35301e);
+  --sel: light-dark(#ecdda5, #5d4d21);
+  --desk: light-dark(#e5ddc1, #121007);
+}
+
+/* Бездна — Неизведанное */
+:root[data-palette="abyss"],
+.pal-item[data-palette="abyss"] {
+  --bg: light-dark(#eef2f6, #090f19);
+  --panel: light-dark(#fafcff, #111b29);
+  --bar: light-dark(#dce4ed, #192638);
+  --ink: light-dark(#172638, #dce8f4);
+  --mute: light-dark(#5c7087, #8399b2);
+  --line: light-dark(#c8d4e1, #283b50);
+  --acc: light-dark(#315b91, #70aaff);
+  --acc-ink: light-dark(#ffffff, #071629);
+  --code: light-dark(#e3eaf2, #1c2b40);
+  --sel: light-dark(#c1d5ee, #25446b);
+  --desk: light-dark(#d3deea, #060a11);
+}
+
+/* Астрал — Таинственность */
+:root[data-palette="astral"],
+.pal-item[data-palette="astral"] {
+  --bg: light-dark(#f3f0fa, #11101e);
+  --panel: light-dark(#fdfcff, #1b192b);
+  --bar: light-dark(#e5def3, #25223a);
+  --ink: light-dark(#28223f, #e6e0f5);
+  --mute: light-dark(#766b94, #a198bc);
+  --line: light-dark(#d5ccea, #37314f);
+  --acc: light-dark(#7350bb, #b69bff);
+  --acc-ink: light-dark(#ffffff, #1b1039);
+  --code: light-dark(#eae4f5, #29243e);
+  --sel: light-dark(#d5c5f4, #49376f);
+  --desk: light-dark(#ded5ee, #0b0915);
+}
+
+/* Аврора — Волшебство */
+:root[data-palette="aurora"],
+.pal-item[data-palette="aurora"] {
+  --bg: light-dark(#eff7f7, #0c171c);
+  --panel: light-dark(#fcffff, #142329);
+  --bar: light-dark(#dceeed, #1c3035);
+  --ink: light-dark(#193333, #dceeed);
+  --mute: light-dark(#60817e, #8eaaa6);
+  --line: light-dark(#c6e0dd, #2b4548);
+  --acc: light-dark(#138d86, #64dfc9);
+  --acc-ink: light-dark(#ffffff, #082622);
+  --code: light-dark(#e3f2ef, #20383a);
+  --sel: light-dark(#bce8df, #24584f);
+  --desk: light-dark(#d3e5e0, #080f13);
+}
+
+/* Спектр — Многогранность */
+:root[data-palette="spectrum"],
+.pal-item[data-palette="spectrum"] {
+  --bg: light-dark(#f5f1f9, #14101d);
+  --panel: light-dark(#fffefe, #201929);
+  --bar: light-dark(#e9e0f1, #2a2037);
+  --ink: light-dark(#2c2038, #eee2f4);
+  --mute: light-dark(#786687, #a693b5);
+  --line: light-dark(#d9cce7, #40314e);
+  --acc: light-dark(#a044a8, #e68ae8);
+  --acc-ink: light-dark(#ffffff, #290d2d);
+  --code: light-dark(#eee5f3, #2c2339);
+  --sel: light-dark(#e6c7ed, #57335f);
+  --desk: light-dark(#e0d5e9, #0d0913);
+}
+
+/* Лунный свет — Созерцание */
+:root[data-palette="moon"],
+.pal-item[data-palette="moon"] {
+  --bg: light-dark(#f1f2f6, #12141b);
+  --panel: light-dark(#fdfdff, #1a1d27);
+  --bar: light-dark(#e1e3eb, #242834);
+  --ink: light-dark(#292d3b, #e5e7f0);
+  --mute: light-dark(#72798d, #9ba2b7);
+  --line: light-dark(#d0d4df, #343a49);
+  --acc: light-dark(#707caa, #a4b5ef);
+  --acc-ink: light-dark(#ffffff, #111a36);
+  --code: light-dark(#e8eaf1, #292e3d);
+  --sel: light-dark(#d0d7f0, #3c486e);
+  --desk: light-dark(#daddE7, #0b0d13);
+}
+
+/* Космос — Бесконечность */
+:root[data-palette="cosmos"],
+.pal-item[data-palette="cosmos"] {
+  --bg: light-dark(#f1eff9, #0c0b18);
+  --panel: light-dark(#fdfcff, #151326);
+  --bar: light-dark(#e2def2, #201d36);
+  --ink: light-dark(#27203e, #e5e0f7);
+  --mute: light-dark(#71658e, #9890ba);
+  --line: light-dark(#d1cbea, #332d50);
+  --acc: light-dark(#6544b5, #a88aff);
+  --acc-ink: light-dark(#ffffff, #170b31);
+  --code: light-dark(#e8e3f5, #25203d);
+  --sel: light-dark(#d0c5f3, #44346f);
+  --desk: light-dark(#dcd5ed, #070610);
+}
+
+/* Кибер — Технологичность */
+:root[data-palette="cyber"],
+.pal-item[data-palette="cyber"] {
+  --bg: light-dark(#eef5f7, #080f15);
+  --panel: light-dark(#fbffff, #101a22);
+  --bar: light-dark(#dcebef, #182832);
+  --ink: light-dark(#142c35, #d8edf1);
+  --mute: light-dark(#5e7b84, #83a7b1);
+  --line: light-dark(#c4dce1, #29404b);
+  --acc: light-dark(#007d91, #00e5ff);
+  --acc-ink: light-dark(#ffffff, #001b20);
+  --code: light-dark(#e2eff1, #1b303b);
+  --sel: light-dark(#b5e5ed, #14515d);
+  --desk: light-dark(#d3e3e8, #050a0f);
+}
+
+/* Матрица — Цифровой мир */
+:root[data-palette="matrix"],
+.pal-item[data-palette="matrix"] {
+  --bg: light-dark(#eff5ee, #080e0a);
+  --panel: light-dark(#fcfffa, #111a12);
+  --bar: light-dark(#dce9d8, #19271a);
+  --ink: light-dark(#1c3020, #d7f0d5);
+  --mute: light-dark(#627d62, #83a585);
+  --line: light-dark(#c6d9c2, #293d2b);
+  --acc: light-dark(#25802d, #54ff65);
+  --acc-ink: light-dark(#ffffff, #041a06);
+  --code: light-dark(#e4eee0, #1c2e1e);
+  --sel: light-dark(#bfe5bb, #1f5426);
+  --desk: light-dark(#d4e2ce, #050905);
+}
+
+/* Электрик — Динамика */
+:root[data-palette="electric"],
+.pal-item[data-palette="electric"] {
+  --bg: light-dark(#f0f3ff, #0b1020);
+  --panel: light-dark(#ffffff, #121b30);
+  --bar: light-dark(#e0e7ff, #1c2942);
+  --ink: light-dark(#1b2b4b, #dce6ff);
+  --mute: light-dark(#60749d, #8ca5d1);
+  --line: light-dark(#cbd7f6, #2b3d5e);
+  --acc: light-dark(#315ed4, #6b9cff);
+  --acc-ink: light-dark(#ffffff, #07132b);
+  --code: light-dark(#e7edff, #202e4b);
+  --sel: light-dark(#c5d6ff, #294b85);
+  --desk: light-dark(#d7e0f5, #060a15);
+}
+
+/* Токсин — Опасность */
+:root[data-palette="toxic"],
+.pal-item[data-palette="toxic"] {
+  --bg: light-dark(#f3f5e9, #13160c);
+  --panel: light-dark(#fdfff5, #1e2412);
+  --bar: light-dark(#e5eacb, #29321a);
+  --ink: light-dark(#30371a, #e8efcf);
+  --mute: light-dark(#7a824f, #a3ad72);
+  --line: light-dark(#d4dda9, #414c29);
+  --acc: light-dark(#718e0b, #c3f044);
+  --acc-ink: light-dark(#ffffff, #202b00);
+  --code: light-dark(#ebf0d7, #2c351d);
+  --sel: light-dark(#d7e9a1, #4a5d1c);
+  --desk: light-dark(#dfe6c1, #0c1007);
+}
+
+/* Коралл — Жизнерадостность */
+:root[data-palette="coral"],
+.pal-item[data-palette="coral"] {
+  --bg: light-dark(#fcf2ee, #1c1211);
+  --panel: light-dark(#fffdfb, #271a18);
+  --bar: light-dark(#f4dfd7, #35231f);
+  --ink: light-dark(#39231e, #f3e1da);
+  --mute: light-dark(#8a665b, #b59689);
+  --line: light-dark(#e9cdc2, #4b3029);
+  --acc: light-dark(#d64d3e, #ff8975);
+  --acc-ink: light-dark(#ffffff, #310c06);
+  --code: light-dark(#f5e5de, #39251f);
+  --sel: light-dark(#f7c7b9, #67352a);
+  --desk: light-dark(#ead8cf, #120b09);
+}
+
+/* Пион — Романтика */
+:root[data-palette="peony"],
+.pal-item[data-palette="peony"] {
+  --bg: light-dark(#faf0f2, #1a1017);
+  --panel: light-dark(#fffdfd, #251720);
+  --bar: light-dark(#f0dce3, #33202d);
+  --ink: light-dark(#382331, #f1e0e8);
+  --mute: light-dark(#866477, #b395a8);
+  --line: light-dark(#e4cbd6, #483044);
+  --acc: light-dark(#ad4777, #ed83b4);
+  --acc-ink: light-dark(#ffffff, #2d0b1d);
+  --code: light-dark(#f3e3e9, #352332);
+  --sel: light-dark(#ecc4d8, #63344e);
+  --desk: light-dark(#e6d4dd, #110a10);
+}
+
+/* Винтаж — Ностальгия */
+:root[data-palette="vintage"],
+.pal-item[data-palette="vintage"] {
+  --bg: light-dark(#f1eee5, #191713);
+  --panel: light-dark(#faf8ef, #221f19);
+  --bar: light-dark(#e3dfd0, #2e2920);
+  --ink: light-dark(#353127, #e7e0cf);
+  --mute: light-dark(#7d7663, #a69c85);
+  --line: light-dark(#d2cdbb, #40392d);
+  --acc: light-dark(#777b48, #b5b879);
+  --acc-ink: light-dark(#ffffff, #20210c);
+  --code: light-dark(#eae6d7, #302b21);
+  --sel: light-dark(#d8d7ae, #4c4d2b);
+  --desk: light-dark(#ded9c7, #100e0b);
+}
+
+/* Бордо — Элегантность */
+:root[data-palette="burgundy"],
+.pal-item[data-palette="burgundy"] {
+  --bg: light-dark(#f5eff0, #1a1014);
+  --panel: light-dark(#fffafb, #24171d);
+  --bar: light-dark(#e9dce0, #322029);
+  --ink: light-dark(#37212a, #ebdfe3);
+  --mute: light-dark(#80616d, #ae909c);
+  --line: light-dark(#ddc8d0, #49303c);
+  --acc: light-dark(#802b49, #d87598);
+  --acc-ink: light-dark(#ffffff, #290914);
+  --code: light-dark(#eee2e6, #35232c);
+  --sel: light-dark(#e4c1cd, #5d2c42);
+  --desk: light-dark(#e0d1d7, #11090d);
+}
+
+/* Сланец — Сдержанность */
+:root[data-palette="slate"],
+.pal-item[data-palette="slate"] {
+  --bg: light-dark(#f0f3f5, #11171c);
+  --panel: light-dark(#fcfdfe, #192127);
+  --bar: light-dark(#dfe5e9, #222d35);
+  --ink: light-dark(#202d35, #dce5eb);
+  --mute: light-dark(#697982, #94a3ad);
+  --line: light-dark(#cbd5db, #303e47);
+  --acc: light-dark(#526c7c, #8db5cb);
+  --acc-ink: light-dark(#ffffff, #10202a);
+  --code: light-dark(#e6ecef, #26323a);
+  --sel: light-dark(#c8dce5, #344f60);
+  --desk: light-dark(#d8e1e6, #0a1014);
+}
+
+/* Palette menu */
+#palette { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; }
+.pal-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 0 2px var(--bar), 0 0 0 3px var(--mute);
+}
+
+#paletteMenu {
+  position: fixed;
+  z-index: 30;
+  display: grid;
+  gap: 4px;
+  width: 270px;
+  max-height: min(72vh, 600px);
+  padding: 6px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--bar);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgb(0 0 0 / .28);
+}
+#paletteMenu[hidden] { display: none; }
+
+/* Each item is painted with its own palette (in the current light/dark mode) */
+.pal-item {
+  display: grid;
+  grid-template-columns: 44px 1fr 16px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 10px;
+  text-align: left;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.pal-sw {
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--panel) 0 34%, var(--desk) 34% 56%, var(--acc) 56%);
+}
+.pal-name { display: block; font-weight: 600; }
+.pal-mood { display: block; font-size: 12px; color: var(--mute); }
+.pal-item[aria-checked="true"],
+.pal-item[aria-checked="true"]:hover:not(:disabled) {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 1px var(--acc);
+}
+.pal-item[aria-checked="true"]::after { content: "✓"; font-weight: 700; color: var(--acc); }

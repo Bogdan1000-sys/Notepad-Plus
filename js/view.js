@@ -65,6 +65,7 @@ export function initLeaveGuard() {
   window.addEventListener('beforeunload', (e) => {
     if (isEmpty()) return;
     flushPending();
+    if (!el.editor.value.trim()) return;
     e.preventDefault();
     e.returnValue = '';
   });

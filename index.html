@@ -14,7 +14,10 @@
     <link rel="stylesheet" href="css/preview.css">
     <link rel="stylesheet" href="css/empty.css">
     <link rel="stylesheet" href="css/dialog.css">
+    <link rel="stylesheet" href="css/palettes.css">
+    <script>try { var p = localStorage.getItem('mdedit:palette'); if (p) document.documentElement.dataset.palette = p; } catch (e) {}</script>
   </head>
+
   <body data-view="split" data-screen="empty">
     <header>
       <input class="name" id="name" value="untitled.txt" spellcheck="false" aria-label="Имя файла">
@@ -34,6 +37,7 @@
         <button data-v="edit">Редактор</button>
         <button data-v="split">Вместе</button>
       </div>
+      <button id="palette" title="Палитра" aria-haspopup="menu" aria-expanded="false" aria-controls="paletteMenu"><span class="pal-dot"></span></button>
       <button id="theme" title="Тема"></button>
       <input type="file" id="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
     </header>
@@ -88,6 +92,7 @@
       <span id="state">—</span>
     </footer>
     <div class="toast" id="toast"></div>
+    <div id="paletteMenu" role="menu" aria-label="Палитра" hidden></div>
 
     <dialog id="newDialog">
       <form method="dialog">

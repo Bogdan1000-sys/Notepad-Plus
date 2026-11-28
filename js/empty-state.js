@@ -5,7 +5,7 @@ import { restoreLast, flushPending, updateTitle } from './editor.js';
 import { resetBinding } from './files.js';
 import { canConvertBack } from './markdown.js';
 
-const ALWAYS_ENABLED = new Set(['open', 'new']);
+const ALWAYS_ENABLED = new Set(['open', 'new', 'theme', 'palette']);
 const EMPTY_NAME = 'untitled.txt';
 
 export const isEmpty = () => document.body.dataset.screen === 'empty';
@@ -45,8 +45,9 @@ export function showEmpty() {
 
 /** «Закрыть»: сохраняет автосохранение и возвращает пустой редактор. */
 export function closeFile() {
-  if (!confirm('Закрыть файл? Несохранённые на диск изменения останутся только в автосохранении браузера.')) return;
-  flushPending();
+  flushPending(); // first, so a pending edit from the preview counts when checking for emptiness
+  if (el.editor.value.trim() &&
+      !confirm('Закрыть файл? Несохранённые на диск изменения останутся только в автосохранении браузера.')) return;
   showEmpty();
 }
 

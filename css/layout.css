@@ -13,7 +13,7 @@ header {
 
 .hd {
   width: 1px;
-  height: 100%;
+  align-self: stretch;
   background-color: var(--line);
 }
 
