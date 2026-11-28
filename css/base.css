@@ -1,0 +1,71 @@
+/* Сброс, тело страницы, базовые элементы управления */
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bar);
+  z-index: 10;
+}
+
+button {
+  min-height: 30px;
+  padding: 5px 9px;
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: var(--panel); border-color: var(--line); }
+button.on, button.on:hover:not(:disabled) { background: var(--acc); color: var(--acc-ink); border-color: var(--acc); }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+
+button.critical:hover:not(:disabled) { background: #580303; border-color: #e94a4a;}
+
+.toast {
+  position: fixed;
+  bottom: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 8px;
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+  z-index: 20;
+}
+.toast.show { opacity: 1; }
+
+/* Скроллбары */
+#pv,
+#ed,
+.tb,
+.md table,
+.md pre {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mute) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition: none; }
+}

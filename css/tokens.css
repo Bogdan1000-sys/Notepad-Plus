@@ -1,0 +1,51 @@
+/* Дизайн-токены: цвета, шрифты, темы */
+:root {
+  --bg: #f3f5f7;
+  --panel: #ffffff;
+  --bar: #e7ebef;
+  --ink: #1c2430;
+  --mute: #66707e;
+  --line: #d5dbe2;
+  --acc: #0b7a85;
+  --acc-ink: #ffffff;
+  --code: #eaeef2;
+  --sel: #bfe6ea;
+  --desk: #dde2e8;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --serif: Literata, Georgia, serif;
+  color-scheme: light;
+}
+
+/* Тёмная тема по системным настройкам (если не выбрана светлая вручную) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171d;
+    --panel: #171d25;
+    --bar: #1e2630;
+    --ink: #dde3ea;
+    --mute: #8793a3;
+    --line: #2c3643;
+    --acc: #4fd1c5;
+    --acc-ink: #0c1a1a;
+    --code: #222c38;
+    --sel: #1f4a50;
+    --desk: #0c1015;
+    color-scheme: dark;
+  }
+}
+
+/* Тёмная тема, выбранная вручную */
+:root[data-theme="dark"] {
+  --bg: #12171d;
+  --panel: #171d25;
+  --bar: #1e2630;
+  --ink: #dde3ea;
+  --mute: #8793a3;
+  --line: #2c3643;
+  --acc: #4fd1c5;
+  --acc-ink: #0c1a1a;
+  --code: #222c38;
+  --sel: #1f4a50;
+  --desk: #0c1015;
+  color-scheme: dark;
+}

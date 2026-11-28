@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Notepad+</title>
+    <link rel="icon" type="image/x-icon" href="res/favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/preview.css">
+    <link rel="stylesheet" href="css/empty.css">
+    <link rel="stylesheet" href="css/dialog.css">
+  </head>
+  <body data-view="split" data-screen="empty">
+    <header>
+      <input class="name" id="name" value="untitled.txt" spellcheck="false" aria-label="Имя файла">
+      <button id="new" title="Новый документ">Новый</button>
+      <button id="open" title="Открыть файл (Ctrl+O)">Открыть</button>
+      <div class="hd"></div>
+      <button id="save" title="Сохранить в открытый файл (Ctrl+S)">Сохранить</button>
+      <button id="saveas" title="Сохранить как… (Ctrl+Shift+S)">Сохранить как</button>
+      <div class="hd"></div>
+      <button id="copy" title="Копировать Markdown">Копировать MD</button>
+      <button id="html" title="Копировать как HTML">Копировать HTML</button>
+      <div class="hd"></div>
+      <button id="close" class="critical" title="Закрыть файл">Закрыть</button>
+      <span class="sp"></span>
+      <div class="grp" role="group" aria-label="Режим">
+        <button data-v="view" class="on">Просмотр</button>
+        <button data-v="edit">Редактор</button>
+        <button data-v="split">Вместе</button>
+      </div>
+      <button id="theme" title="Тема"></button>
+      <input type="file" id="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+    </header>
+
+    <div class="tb" id="tb" role="toolbar" aria-label="Форматирование">
+      <button data-a="bold" title="Жирный (Ctrl+B)">B</button>
+      <button data-a="italic" title="Курсив (Ctrl+I)"><i>I</i></button>
+      <button data-a="strike" title="Зачёркнутый"><s>S</s></button>
+      <button data-a="code" title="Код">&lt;/&gt;</button>
+      <button data-a="h1" title="Заголовок 1">H1</button>
+      <button data-a="h2" title="Заголовок 2">H2</button>
+      <button data-a="h3" title="Заголовок 3">H3</button>
+      <button data-a="ul" title="Маркированный список">•</button>
+      <button data-a="ol" title="Нумерованный список">1.</button>
+      <button data-a="task" title="Чекбокс">☐</button>
+      <button data-a="quote" title="Цитата">❝</button>
+      <button data-a="codeblock" title="Блок кода">{ }</button>
+      <button data-a="link" title="Ссылка (Ctrl+K)">🔗</button>
+      <button data-a="image" title="Картинка">🖼</button>
+      <button data-a="table" title="Таблица">▦</button>
+      <button data-a="hr" title="Разделитель">—</button>
+    </div>
+
+    <main id="main">
+      <section class="pane" id="edp">
+        <div class="editor-box">
+          <div class="hl-layer" id="hl" aria-hidden="true"></div>
+          <div class="gutter" id="gutter" aria-hidden="true"></div>
+          <textarea id="ed" spellcheck="false" aria-label="Markdown" placeholder="Начните писать…"></textarea>
+        </div>
+      </section>
+      <section class="pane" id="pvp">
+        <div id="pv">
+          <div class="md" id="out" contenteditable="true" spellcheck="false" aria-label="Просмотр с возможностью редактирования"></div>
+        </div>
+      </section>
+      <div class="restore-wrap">
+        <button class="restore" id="restore">Восстановить<span id="restoreName"></span></button>
+      </div>
+    </main>
+
+    <footer>
+      <span id="pos">Стр 1, Ст 1</span>
+      <span id="stats"></span>
+      <span id="bound"></span>
+      <span class="sp"></span>
+      <label class="width-ctl" title="Ширина текста в просмотре">
+        Ширина
+        <input type="range" id="width" min="35" max="80" step="5" value="50">
+        <output id="widthOut">35%</output>
+      </label>
+      <span id="state">—</span>
+    </footer>
+    <div class="toast" id="toast"></div>
+
+    <dialog id="newDialog">
+      <form method="dialog">
+        <h2>Новый файл</h2>
+        <div class="dialog-actions">
+          <button value="md">Markdown<span>.md</span></button>
+          <button value="txt">Текст<span>.txt</span></button>
+        </div>
+        <button value="" class="dialog-cancel">Отмена</button>
+      </form>
+    </dialog>
+
+    <!-- Библиотеки (глобальные переменные: marked, DOMPurify, TurndownService, turndownPluginGfm) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/turndown@7.1.2/lib/turndown.browser.umd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

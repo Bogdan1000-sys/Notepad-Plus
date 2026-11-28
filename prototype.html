@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Markdown-редактор</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown@7.1.2/lib/turndown.browser.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/turndown-plugin-gfm@1.0.2/dist/turndown-plugin-gfm.js"></script>
+<style>
+:root{
+  --bg:#f3f5f7;--panel:#ffffff;--bar:#e7ebef;--ink:#1c2430;--mute:#66707e;--line:#d5dbe2;
+  --acc:#0b7a85;--acc-ink:#ffffff;--code:#eaeef2;--sel:#bfe6ea;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--serif:Literata,Georgia,serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12171d;--panel:#171d25;--bar:#1e2630;--ink:#dde3ea;--mute:#8793a3;--line:#2c3643;
+  --acc:#4fd1c5;--acc-ink:#0c1a1a;--code:#222c38;--sel:#1f4a50;}}
+:root[data-theme="dark"]{
+  --bg:#12171d;--panel:#171d25;--bar:#1e2630;--ink:#dde3ea;--mute:#8793a3;--line:#2c3643;
+  --acc:#4fd1c5;--acc-ink:#0c1a1a;--code:#222c38;--sel:#1f4a50;}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bar);z-index:10}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bar);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.name{font:600 13px var(--mono);background:transparent;border:1px solid transparent;color:var(--ink);padding:5px 8px;border-radius:6px;width:180px;max-width:100%}
+.name:hover,.name:focus{border-color:var(--line);background:var(--panel);outline:none}
+.sp{flex:1}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 9px;cursor:pointer;min-height:30px}
+button:hover{background:var(--panel);border-color:var(--line)}
+button:focus-visible,.name:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.grp{display:flex;gap:2px;padding-right:8px;margin-right:2px;border-right:1px solid var(--line)}
+.grp:last-of-type{border:0}
+.tb{display:flex;align-items:center;gap:2px;padding:4px 12px;background:var(--bar);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+.tb button{font:600 13px var(--mono);min-width:32px}
+main{flex:1;display:flex;min-height:0;position:relative}
+.pane{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+.pane+.pane{border-left:1px solid var(--line)}
+#ed{flex:1;width:100%;resize:none;border:0;background:var(--panel);color:var(--ink);font:400 14px/1.65 var(--mono);padding:20px 24px;tab-size:2;outline:none;caret-color:var(--acc)}
+#ed::selection{background:var(--sel)}
+#pv{flex:1;overflow:auto;background:var(--panel);padding:20px 32px 60px}
+.md{font:400 16px/1.7 var(--serif);max-width:68ch;margin:0 auto}
+.md h1,.md h2,.md h3,.md h4{font-family:var(--serif);line-height:1.25;margin:1.6em 0 .5em}
+.md h1{font-size:2em;border-bottom:1px solid var(--line);padding-bottom:.25em;margin-top:.4em}
+.md h2{font-size:1.5em;border-bottom:1px solid var(--line);padding-bottom:.2em}
+.md h3{font-size:1.2em}
+.md p,.md ul,.md ol,.md pre,.md table,.md blockquote{margin:0 0 1em}
+.md a{color:var(--acc)}
+.md{min-height:60vh}
+.md:focus{outline:none;caret-color:var(--acc)}
+.md li>input[type=checkbox]{cursor:pointer;accent-color:var(--acc)}
+.md code{font:400 .88em var(--mono);background:var(--code);padding:.15em .4em;border-radius:4px}
+.md pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto}
+.md pre code{background:none;padding:0}
+.md blockquote{border-left:3px solid var(--acc);padding:.1em 1em;color:var(--mute);margin-left:0}
+.md img{max-width:100%}
+.md hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+.md table{border-collapse:collapse;display:block;overflow-x:auto}
+.md th,.md td{border:1px solid var(--line);padding:6px 12px}
+.md th{background:var(--bar)}
+.md li input{margin-right:.5em}
+footer{display:flex;gap:16px;padding:5px 12px;background:var(--bar);border-top:1px solid var(--line);font:12px var(--mono);color:var(--mute);flex-wrap:wrap}
+#state.ok{color:var(--acc)}
+.toast{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+.drop::after{content:"Отпустите файл, чтобы открыть";position:absolute;inset:8px;display:grid;place-items:center;border:2px dashed var(--acc);border-radius:10px;background:color-mix(in srgb,var(--panel) 85%,transparent);font-size:18px;z-index:5}
+body[data-view="edit"] #pvp,body[data-view="view"] #edp{display:none}
+body[data-view="edit"] .pane+.pane,body[data-view="view"] .pane+.pane{border:0}
+@media (max-width:700px){
+  body[data-view="split"] main{flex-direction:column}
+  body[data-view="split"] .pane+.pane{border-left:0;border-top:1px solid var(--line)}
+  #ed{padding:14px}#pv{padding:14px 16px 40px}
+}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body data-view="split">
+<header>
+  <input class="name" id="name" value="untitled.md" spellcheck="false" aria-label="Имя файла">
+  <button id="open" title="Открыть файл (Ctrl+O)">Открыть</button>
+  <button id="save" title="Сохранить в открытый файл (Ctrl+S)">Сохранить</button>
+  <button id="saveas" title="Сохранить как… (Ctrl+Shift+S)">Сохранить как</button>
+  <button id="copy" title="Копировать Markdown">Копировать</button>
+  <button id="html" title="Копировать как HTML">Как HTML</button>
+  <button id="new" title="Новый документ">Новый</button>
+  <span class="sp"></span>
+  <div class="grp" role="group" aria-label="Режим">
+    <button data-v="edit">Редактор</button>
+    <button data-v="split" class="on">Вместе</button>
+    <button data-v="view">Просмотр</button>
+  </div>
+  <button id="theme" title="Тема">Тема</button>
+  <input type="file" id="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+</header>
+<div class="tb" id="tb" role="toolbar" aria-label="Форматирование">
+  <button data-a="bold" title="Жирный (Ctrl+B)">B</button>
+  <button data-a="italic" title="Курсив (Ctrl+I)"><i>I</i></button>
+  <button data-a="strike" title="Зачёркнутый"><s>S</s></button>
+  <button data-a="code" title="Код">&lt;/&gt;</button>
+  <button data-a="h1" title="Заголовок 1">H1</button>
+  <button data-a="h2" title="Заголовок 2">H2</button>
+  <button data-a="h3" title="Заголовок 3">H3</button>
+  <button data-a="ul" title="Маркированный список">•</button>
+  <button data-a="ol" title="Нумерованный список">1.</button>
+  <button data-a="task" title="Чекбокс">☐</button>
+  <button data-a="quote" title="Цитата">❝</button>
+  <button data-a="codeblock" title="Блок кода">{ }</button>
+  <button data-a="link" title="Ссылка (Ctrl+K)">🔗</button>
+  <button data-a="image" title="Картинка">🖼</button>
+  <button data-a="table" title="Таблица">▦</button>
+  <button data-a="hr" title="Разделитель">—</button>
+</div>
+<main id="main">
+  <section class="pane" id="edp"><textarea id="ed" spellcheck="false" aria-label="Markdown" placeholder="Начните писать…"></textarea></section>
+  <section class="pane" id="pvp"><div id="pv"><div class="md" id="out" contenteditable="true" spellcheck="false" aria-label="Просмотр с возможностью редактирования"></div></div></section>
+</main>
+<footer>
+  <span id="pos">Стр 1, Ст 1</span>
+  <span id="stats"></span>
+  <span id="bound"></span>
+  <span class="sp"></span>
+  <span id="state">—</span>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const ed=$('#ed'),out=$('#out'),pv=$('#pv'),nameEl=$('#name'),state=$('#state');
+const KEY='mdedit:doc',VK='mdedit:view',TK='mdedit:theme';
+const SAMPLE=`# Добро пожаловать
+
+Это **Markdown-редактор** с живым просмотром. Пишите слева — результат появляется справа.
+
+## Что умеет
+
+- Панель форматирования и горячие клавиши (*Ctrl+B*, *Ctrl+I*, *Ctrl+K*)
+- Правка прямо в окне просмотра (попробуйте напечатать что-нибудь справа)
+- Автосохранение в браузере
+- Открытие файлов и перетаскивание \`.md\` в окно
+- Продолжение списков по Enter, Tab для отступа
+- Светлая и тёмная тема
+
+## Пример
+
+> Хороший редактор не мешает писать.
+
+\`\`\`js
+function hello(name){
+  return \`Привет, \${name}!\`;
+}
+\`\`\`
+
+| Клавиша  | Действие        |
+|----------|-----------------|
+| Ctrl+S   | Скачать файл    |
+| Ctrl+O   | Открыть файл    |
+
+- [x] Написать редактор
+- [ ] Написать что-нибудь в нём
+`;
+
+const store={
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+};
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1600)}
+
+marked.setOptions({gfm:true,breaks:false});
+function render(){
+  const html=DOMPurify.sanitize(marked.parse(ed.value),{ADD_ATTR:['target']});
+  out.innerHTML=html;
+  out.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
+  out.querySelectorAll('input[type=checkbox]').forEach(c=>{c.disabled=false});
+}
+function stats(){
+  const t=ed.value,w=(t.trim().match(/\S+/g)||[]).length;
+  $('#stats').textContent=`${w} слов · ${t.length} символов · ${t.split('\n').length} строк · ~${Math.max(1,Math.round(w/200))} мин чтения`;
+}
+function pos(){
+  const v=ed.value.slice(0,ed.selectionStart).split('\n');
+  $('#pos').textContent=`Стр ${v.length}, Ст ${v[v.length-1].length+1}`;
+}
+let saveT;
+function persist(){
+  state.textContent='Сохраняется…';state.className='';
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{
+    const ok=store.set(KEY,JSON.stringify({text:ed.value,name:nameEl.value}));
+    state.textContent=ok?'Сохранено в браузере':'Автосохранение недоступно';
+    state.className=ok?'ok':'';
+  },400);
+}
+let rT;
+function changed(){
+  clearTimeout(rT);rT=setTimeout(render,60);
+  stats();pos();persist();
+}
+function setText(t,name){
+  ed.value=t;if(name)nameEl.value=name;
+  render();stats();pos();persist();ed.scrollTop=0;pv.scrollTop=0;
+}
+
+/* ---------- editing helpers ---------- */
+function edit(start,end,text,selStart,selEnd){
+  ed.focus();ed.setSelectionRange(start,end);
+  let ok=false;
+  try{ok=document.execCommand('insertText',false,text)}catch(e){}
+  if(!ok){ed.setRangeText(text,start,end,'end')}
+  ed.setSelectionRange(selStart,selEnd);
+  changed();
+}
+function wrap(b,a,ph){
+  const s=ed.selectionStart,e=ed.selectionEnd,sel=ed.value.slice(s,e);
+  const before=ed.value.slice(s-b.length,s),after=ed.value.slice(e,e+a.length);
+  if(sel&&before===b&&after===a){edit(s-b.length,e+a.length,sel,s-b.length,s-b.length+sel.length);return}
+  const txt=sel||ph;
+  edit(s,e,b+txt+a,s+b.length,s+b.length+txt.length);
+}
+function lineRange(){
+  const v=ed.value;
+  const s=v.lastIndexOf('\n',ed.selectionStart-1)+1;
+  let e=v.indexOf('\n',ed.selectionEnd);if(e<0)e=v.length;
+  return[s,e];
+}
+function prefix(fn){
+  const[s,e]=lineRange();
+  const lines=ed.value.slice(s,e).split('\n');
+  const res=fn(lines);
+  edit(s,e,res,s,s+res.length);
+}
+function toggleLine(p){
+  prefix(ls=>{
+    const all=ls.every(l=>l.startsWith(p));
+    return ls.map(l=>all?l.slice(p.length):p+l.replace(/^(#{1,6}\s|[-*]\s(\[[ x]\]\s)?|\d+\.\s|>\s)/,'')).join('\n');
+  });
+}
+const actions={
+  bold:()=>wrap('**','**','жирный'),
+  italic:()=>wrap('*','*','курсив'),
+  strike:()=>wrap('~~','~~','текст'),
+  code:()=>wrap('`','`','код'),
+  h1:()=>toggleLine('# '),h2:()=>toggleLine('## '),h3:()=>toggleLine('### '),
+  ul:()=>toggleLine('- '),task:()=>toggleLine('- [ ] '),quote:()=>toggleLine('> '),
+  ol:()=>prefix(ls=>{
+    const all=ls.every(l=>/^\d+\.\s/.test(l));
+    return ls.map((l,i)=>all?l.replace(/^\d+\.\s/,''):`${i+1}. `+l.replace(/^(#{1,6}\s|[-*]\s|\d+\.\s|>\s)/,'')).join('\n');
+  }),
+  codeblock:()=>{
+    const s=ed.selectionStart,e=ed.selectionEnd,sel=ed.value.slice(s,e)||'код';
+    const t='```\n'+sel+'\n```';edit(s,e,t,s+4,s+4+sel.length);
+  },
+  link:()=>{
+    const s=ed.selectionStart,e=ed.selectionEnd,sel=ed.value.slice(s,e)||'текст';
+    const t=`[${sel}](https://)`;edit(s,e,t,s+sel.length+3,s+sel.length+11);
+  },
+  image:()=>{
+    const s=ed.selectionStart,e=ed.selectionEnd,sel=ed.value.slice(s,e)||'описание';
+    const t=`![${sel}](https://)`;edit(s,e,t,s+sel.length+4,s+sel.length+12);
+  },
+  table:()=>{
+    const s=ed.selectionStart,e=ed.selectionEnd;
+    const t='| Колонка 1 | Колонка 2 |\n|-----------|-----------|\n| Ячейка    | Ячейка    |\n';
+    edit(s,e,t,s+t.length,s+t.length);
+  },
+  hr:()=>{const s=ed.selectionStart;const t='\n---\n';edit(s,ed.selectionEnd,t,s+t.length,s+t.length)}
+};
+/* toolbar is wired below, after the preview editing code */
+
+/* ---------- keyboard ---------- */
+ed.addEventListener('keydown',e=>{
+  const mod=e.ctrlKey||e.metaKey;
+  if(mod&&!e.shiftKey&&!e.altKey){
+    const k=e.key.toLowerCase();
+    if(k==='b'||k==='и'){e.preventDefault();actions.bold();return}
+    if(k==='i'||k==='ш'){e.preventDefault();actions.italic();return}
+    if(k==='k'||k==='л'){e.preventDefault();actions.link();return}
+  }
+  if(e.key==='Tab'){
+    e.preventDefault();
+    const[s,en]=lineRange();
+    if(ed.selectionStart!==ed.selectionEnd||e.shiftKey){
+      const ls=ed.value.slice(s,en).split('\n');
+      const r=ls.map(l=>e.shiftKey?l.replace(/^( {1,2}|\t)/,''):'  '+l).join('\n');
+      edit(s,en,r,s,s+r.length);
+    }else{edit(ed.selectionStart,ed.selectionEnd,'  ',ed.selectionStart+2,ed.selectionStart+2)}
+    return;
+  }
+  if(e.key==='Enter'&&!e.shiftKey&&!mod&&ed.selectionStart===ed.selectionEnd){
+    const p=ed.selectionStart,v=ed.value,ls=v.lastIndexOf('\n',p-1)+1;
+    const line=v.slice(ls,p);
+    const m=line.match(/^(\s*)([-*+]\s(?:\[[ x]\]\s)?|(\d+)\.\s|>\s)/);
+    if(m){
+      e.preventDefault();
+      if(line.trim()===m[2].trim()){edit(ls,p,'',ls,ls);return}
+      let nxt=m[2];
+      if(m[3])nxt=(+m[3]+1)+'. ';
+      nxt=nxt.replace('[x]','[ ]');
+      const t='\n'+m[1]+nxt;edit(p,p,t,p+t.length,p+t.length);
+    }
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey){
+    const k=e.key.toLowerCase();
+    if(k==='s'||k==='ы'){e.preventDefault();e.shiftKey?saveAs():save()}
+    if(!e.shiftKey&&(k==='o'||k==='щ')){e.preventDefault();openFile()}
+  }
+});
+['input'].forEach(ev=>ed.addEventListener(ev,changed));
+['keyup','click','select'].forEach(ev=>ed.addEventListener(ev,pos));
+
+/* ---------- scroll sync ---------- */
+let syncing=false;
+ed.addEventListener('scroll',()=>{
+  if(syncing||document.body.dataset.view!=='split')return;
+  const r=ed.scrollTop/Math.max(1,ed.scrollHeight-ed.clientHeight);
+  syncing=true;pv.scrollTop=r*(pv.scrollHeight-pv.clientHeight);
+  requestAnimationFrame(()=>syncing=false);
+});
+
+/* ---------- files ---------- */
+let fileHandle=null;
+const PICK={types:[{description:'Markdown',accept:{'text/markdown':['.md','.markdown'],'text/plain':['.txt']}}]};
+function bound(){$('#bound').textContent=fileHandle?'Файл: '+fileHandle.name:''}
+function fname(){let n=nameEl.value.trim()||'untitled.md';if(!/\.(md|markdown|txt)$/i.test(n))n+='.md';return n}
+async function writeTo(h){const w=await h.createWritable();await w.write(ed.value);await w.close()}
+async function openFile(){
+  if(!window.showOpenFilePicker){$('#file').click();return}
+  try{
+    const[h]=await showOpenFilePicker(PICK);
+    const f=await h.getFile();
+    fileHandle=h;setText(await f.text(),f.name);bound();toast('Открыто: '+f.name);
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    $('#file').click();
+  }
+}
+async function saveAs(){
+  if(!window.showSaveFilePicker){download();return}
+  try{
+    const h=await showSaveFilePicker({...PICK,suggestedName:fname()});
+    await writeTo(h);
+    fileHandle=h;nameEl.value=h.name;bound();persist();toast('Сохранено: '+h.name);
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    download();
+  }
+}
+async function save(){
+  if(fileHandle){
+    try{await writeTo(fileHandle);toast('Сохранено: '+fileHandle.name);return}
+    catch(e){fileHandle=null;bound()}
+  }
+  await saveAs();
+}
+function download(){
+  let n=nameEl.value.trim()||'untitled.md';
+  if(!/\.(md|markdown|txt)$/i.test(n))n+='.md';
+  try{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([ed.value],{type:'text/markdown;charset=utf-8'}));
+    a.download=n;document.body.appendChild(a);a.click();a.remove();
+    toast('Файл отправлен на скачивание');
+  }catch(e){toast('Не удалось скачать — используйте «Копировать»')}
+}
+async function copy(t,m){
+  try{await navigator.clipboard.writeText(t);toast(m)}
+  catch(e){ed.select();try{document.execCommand('copy');toast(m)}catch(_){toast('Копирование недоступно')}}
+}
+function loadFile(f,h){
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{fileHandle=h||null;setText(String(r.result),f.name);bound();toast('Открыто: '+f.name)};
+  r.onerror=()=>toast('Не удалось прочитать файл');
+  r.readAsText(f);
+}
+$('#open').onclick=openFile;
+$('#file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+$('#save').onclick=save;
+$('#saveas').onclick=saveAs;
+$('#copy').onclick=()=>copy(ed.value,'Markdown скопирован');
+$('#html').onclick=()=>copy(out.innerHTML,'HTML скопирован');
+$('#new').onclick=()=>{
+  if(ed.value.trim()&&!confirm('Очистить документ? Несохранённый текст пропадёт.'))return;
+  fileHandle=null;bound();setText('','untitled.md');ed.focus();
+};
+nameEl.addEventListener('input',persist);
+const main=$('#main');
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();main.classList.add('drop')}));
+['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'||e.target===document||!e.relatedTarget)main.classList.remove('drop')}));
+document.addEventListener('drop',async e=>{
+  const dt=e.dataTransfer;if(!dt)return;
+  const f=dt.files[0],it=dt.items&&dt.items[0];
+  const p=it&&it.getAsFileSystemHandle?it.getAsFileSystemHandle():null;
+  let h=null;
+  try{h=p?await p:null}catch(_){}
+  loadFile(f,h&&h.kind==='file'?h:null);
+});
+
+/* ---------- view + theme ---------- */
+function setView(v){
+  document.body.dataset.view=v;
+  document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  store.set(VK,v);
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+function setTheme(t){document.documentElement.dataset.theme=t;store.set(TK,t)}
+$('#theme').onclick=()=>{
+  const cur=document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+  setTheme(cur==='dark'?'light':'dark');
+};
+
+/* ---------- editing directly in preview ---------- */
+let focusIn='ed';
+ed.addEventListener('focus',()=>focusIn='ed');
+out.addEventListener('focus',()=>focusIn='pv');
+let td=null;
+if(window.TurndownService){
+  td=new TurndownService({headingStyle:'atx',codeBlockStyle:'fenced',bulletListMarker:'-',emDelimiter:'*',hr:'---'});
+  if(window.turndownPluginGfm)td.use(turndownPluginGfm.gfm);
+}else{out.contentEditable='false'}
+try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(e){}
+let sT;
+function fromPv(){
+  if(!td)return;
+  clearTimeout(sT);
+  sT=setTimeout(()=>{
+    const st=ed.scrollTop;
+    ed.value=td.turndown(out.innerHTML);
+    ed.scrollTop=st;
+    stats();persist();
+  },150);
+}
+out.addEventListener('input',fromPv);
+out.addEventListener('click',e=>{
+  if(e.target.matches('input[type=checkbox]'))fromPv();
+  const a=e.target.closest('a');
+  if(a&&(e.ctrlKey||e.metaKey)){e.preventDefault();window.open(a.href,'_blank','noopener')}
+});
+out.addEventListener('paste',e=>{
+  e.preventDefault();
+  const t=(e.clipboardData||window.clipboardData).getData('text/plain');
+  document.execCommand('insertText',false,t);
+});
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const cmd=(c,v)=>{if(document.activeElement!==out)out.focus();document.execCommand(c,false,v)};
+function block(tag){
+  const cur=(document.queryCommandValue('formatBlock')||'').toLowerCase().replace(/[<>]/g,'');
+  cmd('formatBlock','<'+(cur===tag?'p':tag)+'>');
+}
+function askUrl(msg,fn){
+  const sel=getSelection(),r=sel.rangeCount?sel.getRangeAt(0).cloneRange():null;
+  const u=prompt(msg,'https://');
+  if(!u)return;
+  if(r){sel.removeAllRanges();sel.addRange(r)}
+  fn(u);
+}
+const rich={
+  bold:()=>cmd('bold'),
+  italic:()=>cmd('italic'),
+  strike:()=>cmd('strikeThrough'),
+  code:()=>cmd('insertHTML','<code>'+esc(getSelection().toString()||'код')+'</code>'),
+  h1:()=>block('h1'),h2:()=>block('h2'),h3:()=>block('h3'),
+  ul:()=>cmd('insertUnorderedList'),
+  ol:()=>cmd('insertOrderedList'),
+  task:()=>cmd('insertHTML','<ul><li><input type="checkbox"> задача</li></ul>'),
+  quote:()=>block('blockquote'),
+  codeblock:()=>cmd('insertHTML','<pre><code>код</code></pre><p><br></p>'),
+  link:()=>askUrl('Адрес ссылки',u=>cmd('createLink',u)),
+  image:()=>askUrl('Адрес картинки',u=>cmd('insertImage',u)),
+  table:()=>cmd('insertHTML','<table><thead><tr><th>Колонка 1</th><th>Колонка 2</th></tr></thead><tbody><tr><td>Ячейка</td><td>Ячейка</td></tr></tbody></table><p><br></p>'),
+  hr:()=>cmd('insertHorizontalRule')
+};
+out.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&['k','л'].includes(e.key.toLowerCase())){e.preventDefault();rich.link();fromPv()}
+});
+$('#tb').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('#tb').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const a=b.dataset.a,v=document.body.dataset.view;
+  if(td&&(v==='view'||(v==='split'&&focusIn==='pv'))){rich[a]();fromPv()}
+  else actions[a]();
+});
+
+/* ---------- init ---------- */
+(function init(){
+  const th=store.get(TK);if(th)setTheme(th);
+  let v=store.get(VK);
+  if(!v)v=matchMedia('(max-width:700px)').matches?'edit':'split';
+  setView(v);
+  let doc=null;try{doc=JSON.parse(store.get(KEY))}catch(e){}
+  if(doc&&typeof doc.text==='string')setText(doc.text,doc.name);else setText(SAMPLE,'untitled.md');
+  state.textContent='Готово';
+})();
+})();
+</script>
+</body>
+</html>

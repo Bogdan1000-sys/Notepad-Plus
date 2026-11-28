@@ -1,0 +1,46 @@
+/* Пустой редактор: ничего не открыто */
+button:disabled { opacity: .4; cursor: default; }
+
+/* Кнопка «Восстановить» по центру рабочей области */
+.restore-wrap {
+  display: none;
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  pointer-events: none; /* клики проходят сквозь обёртку, ловит только кнопка */
+  z-index: 2;
+}
+.restore {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 200px;
+  padding: 14px 24px;
+  font-size: 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.restore:not(:disabled):hover { border-color: var(--acc); }
+
+#restoreName {
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 12px var(--mono);
+  color: var(--mute);
+}
+
+body[data-screen="empty"] .restore-wrap { display: grid; }
+body[data-screen="empty"] #ed::placeholder { color: transparent; }
+body[data-screen="empty"] .gutter { visibility: hidden; }
+body[data-screen="empty"] .hl-layer { display: none; }
+
+/* Until a document is opened, only the header, toolbar and the «Restore» button are shown */
+body[data-screen="empty"] #edp,
+body[data-screen="empty"] #pvp,
+body[data-screen="empty"] footer { display: none; }
