@@ -3,6 +3,7 @@ import { $ } from './dom.js';
 import { store } from './storage.js';
 import { KEYS } from './config.js';
 
+
 /** id must match a [data-palette] block in css/palettes.css. */
 export const PALETTES = [
   // Original palettes
