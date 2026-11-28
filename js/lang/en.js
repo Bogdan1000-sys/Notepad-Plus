@@ -26,7 +26,7 @@ export const en = {
   // Workspace and footer
   'editor.placeholder': 'Start writing…',
   'preview.aria': 'Preview (editable)',
-  recent: 'Recent', 'recent.del': 'Remove from list', 'restore.none': 'nothing saved',
+  recent: 'Recent', 'recent.del': 'Remove from list', 'restore.none': 'nothing saved', 'recent.busy': 'Open in another tab',
   width: 'Width', 'width.title': 'Text width in preview',
   pos: 'Ln {line}, Col {col}',
   stats: '{words} words · {chars} characters · {lines} lines · ~{min} min read',

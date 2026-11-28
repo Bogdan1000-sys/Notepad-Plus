@@ -2,6 +2,7 @@
 import { el } from './dom.js';
 import { mdToHtml, htmlToMd, canConvertBack, tagBlocks } from './markdown.js';
 import { loadDocs, saveDoc, newDocId } from './storage.js';
+import { lockDoc } from './locks.js';
 import { t, onLangChange } from './i18n.js';
 
 const DELAY = { render: 60, sync: 150, save: 400 };
@@ -117,6 +118,7 @@ export function flushPending() {
 /** Заменяет весь документ. */
 export function setText(text, name, id) {
   docId = id || newDocId(); // новый документ — новая запись; восстановленный продолжает свою
+  lockDoc(docId); // новый id всегда свободен; восстановленный уже занят этой вкладкой
   document.body.removeAttribute('data-screen');
   savedText = ''; // новый документ ещё не записан на диск; файлы с диска пометит markSaved()
   el.editor.value = text;
@@ -141,8 +143,11 @@ export function initEditor() {
   });
 }
 
-/** Открывает документ из списка «Недавние». */
-export function restoreDoc(id) {
+/** Открывает документ из «Недавних». Возвращает 'ok' | 'busy' (открыт в другой вкладке) | 'gone' (удалён). */
+export async function restoreDoc(id) {
   const doc = loadDocs().find((d) => d.id === id);
-  if (doc) setText(doc.text, doc.name, doc.id);
+  if (!doc) return 'gone';
+  if (!(await lockDoc(id))) return 'busy';
+  setText(doc.text, doc.name, doc.id);
+  return 'ok';
 }

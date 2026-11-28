@@ -1,10 +1,10 @@
 /** Пустой редактор: ничего не открыто, доступны только «Новый» и «Открыть». */
-import { el, $, $$, esc } from './dom.js';
+import { el, $, $$, esc, toast } from './dom.js';
 import { loadDocs, deleteDoc } from './storage.js';
 import { restoreDoc, getDocId, flushPending, updateTitle, isDirty, discardPending } from './editor.js';
+import { lockedByOthers, unlockDoc } from './locks.js';
 import { resetBinding } from './files.js';
 import { canConvertBack } from './markdown.js';
-import { KEYS } from './config.js';
 import { t, onLangChange, getLang } from './i18n.js';
 
 const ALWAYS_ENABLED = new Set(['open', 'new', 'theme', 'palette', 'lang']);
@@ -12,19 +12,28 @@ const EMPTY_NAME = 'untitled.txt';
 
 export const isEmpty = () => document.body.dataset.screen === 'empty';
 
-/** Список «Недавние»: автосохранённые документы, новые сверху. */
-function renderRecent() {
+let lastSig = '';
+
+/** Список «Недавние». Документы, открытые в других вкладках, затемнены и недоступны. */
+async function renderRecent() {
   const docs = loadDocs();
+  const busy = await lockedByOthers();
+  const sig = getLang() + docs.map((d) => d.id + d.ts + (busy.has(d.id) ? '!' : '')).join('|');
+  if (sig === lastSig) return; // ничего не изменилось — не трогаем DOM, чтобы не сбить клик
+  lastSig = sig;
   const fmt = { dateStyle: 'short', timeStyle: 'short' };
   $('#recentEmpty').hidden = docs.length > 0;
-  $('#recentList').innerHTML = docs.map((d) => `
+  $('#recentList').innerHTML = docs.map((d) => {
+    const off = busy.has(d.id) ? ' disabled' : '';
+    return `
     <li>
-      <button class="recent-open" data-id="${d.id}">
+      <button class="recent-open" data-id="${d.id}"${off}>
         <span class="recent-name">${esc(d.name)}</span>
-        <span class="recent-meta">${new Date(d.ts).toLocaleString(getLang(), fmt)}</span>
+        <span class="recent-meta">${off ? esc(t('recent.busy')) : new Date(d.ts).toLocaleString(getLang(), fmt)}</span>
       </button>
-      <button class="recent-del" data-id="${d.id}" title="${esc(t('recent.del'))}">×</button>
-    </li>`).join('');
+      <button class="recent-del" data-id="${d.id}" title="${esc(t('recent.del'))}"${off}>×</button>
+    </li>`;
+  }).join('');
 }
 
 /** Блокирует или разблокирует интерфейс по текущему состоянию. */
@@ -50,6 +59,7 @@ export function showEmpty() {
   el.state.textContent = '';
   el.editor.dispatchEvent(new Event('textset'));
   updateTitle();
+  unlockDoc();
   renderRecent();
 }
 
@@ -79,13 +89,23 @@ export function initEmptyState() {
   $('#recentList').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-id]');
     if (!btn) return;
-    if (!btn.classList.contains('recent-del')) { restoreDoc(btn.dataset.id); return; }
+    
+    if (!btn.classList.contains('recent-del')) {
+      restoreDoc(btn.dataset.id).then((r) => {
+        if (r === 'busy') toast(t('recent.busy'));
+        if (r !== 'ok') renderRecent();
+      });
+      return;
+    }
+
     if (!confirm(t('confirm.recentDel'))) return;
     deleteDoc(btn.dataset.id);
     renderRecent();
   });
-  // другая вкладка изменила список, пока тут пустой экран
-  window.addEventListener('storage', (e) => { if (e.key === KEYS.docs && isEmpty()) renderRecent(); });
+
+  // другие вкладки могут открыть или закрыть документ в любой момент
+  setInterval(() => { if (isEmpty() && !document.hidden) renderRecent(); }, 2000);
+  window.addEventListener('focus', () => { if (isEmpty()) renderRecent(); });
 
   applyLock();
   renderRecent();

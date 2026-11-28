@@ -26,7 +26,7 @@ export const ru = {
   // Рабочая область и подвал
   'editor.placeholder': 'Начните писать…',
   'preview.aria': 'Просмотр с возможностью редактирования',
-  recent: 'Недавние', 'recent.del': 'Убрать из списка', 'restore.none': 'нет сохранённого',
+  recent: 'Недавние', 'recent.del': 'Убрать из списка', 'restore.none': 'нет сохранённого', 'recent.busy': 'Открыт в другой вкладке',
   width: 'Ширина', 'width.title': 'Ширина текста в просмотре',
   pos: 'Стр {line}, Ст {col}',
   stats: '{words} слов · {chars} символов · {lines} строк · ~{min} мин чтения',
