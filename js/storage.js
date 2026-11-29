@@ -1,5 +1,6 @@
 /** Безопасная обёртка над localStorage и сохранение документа. */
 import { KEYS } from './config.js';
+import { deleteHandle } from './handles.js';
 
 export const store = {
   get(key) {
@@ -39,6 +40,7 @@ export function saveDoc({ id, text, name }) {
 }
 
 export function deleteDoc(id) {
+  deleteHandle(id);
   return store.set(KEYS.docs, JSON.stringify(loadDocs().filter((d) => d.id !== id)));
 }
 
@@ -51,4 +53,17 @@ export function deleteDoc(id) {
     }
   } catch { /* ignore */ }
   store.remove(KEYS.doc);
+})();
+
+/** Записи с одинаковым именем и текстом — копии одного документа. Остаётся самая новая. */
+(function dedupeDocs() {
+  const all = loadDocs();
+  const seen = new Set();
+  const unique = all.filter((d) => {
+    const key = `${d.name}\u0000${d.text}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  if (unique.length !== all.length) store.set(KEYS.docs, JSON.stringify(unique));
 })();

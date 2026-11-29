@@ -45,6 +45,11 @@ export function markSaved(text = el.editor.value) {
 
 /** Заголовок вкладки = имя файла; «•» впереди, если есть несохранённые изменения. */
 export function updateTitle() {
+  if (document.body.dataset.screen === 'empty') { // ничего не открыто: заголовок без имени файла
+    document.title = 'Notepad+';
+    return;
+  }
+
   const name = el.name.value.trim() || 'untitled.md';
   document.title = `${isDirty() ? '• ' : ''}${name} — Notepad+`;
 }

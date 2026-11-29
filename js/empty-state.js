@@ -3,12 +3,13 @@ import { el, $, $$, esc, toast } from './dom.js';
 import { loadDocs, deleteDoc } from './storage.js';
 import { restoreDoc, getDocId, flushPending, updateTitle, isDirty, discardPending } from './editor.js';
 import { lockedByOthers, unlockDoc } from './locks.js';
-import { resetBinding } from './files.js';
+import { resetBinding, bindStoredHandle } from './files.js';
 import { canConvertBack } from './markdown.js';
 import { t, onLangChange, getLang } from './i18n.js';
+import { withCover } from './cover.js';
 
 const ALWAYS_ENABLED = new Set(['open', 'new', 'theme', 'palette', 'lang']);
-const EMPTY_NAME = 'untitled.txt';
+const EMPTY_NAME = '';
 
 export const isEmpty = () => document.body.dataset.screen === 'empty';
 
@@ -91,7 +92,12 @@ export function initEmptyState() {
     if (!btn) return;
     
     if (!btn.classList.contains('recent-del')) {
-      restoreDoc(btn.dataset.id).then((r) => {
+      const id = btn.dataset.id;
+      withCover(async () => {
+        const r = await restoreDoc(id);
+        if (r === 'ok') await bindStoredHandle(id); // привязка к файлу и подтягивание с диска
+        return r;
+      }).then((r) => {
         if (r === 'busy') toast(t('recent.busy'));
         if (r !== 'ok') renderRecent();
       });

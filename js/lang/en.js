@@ -33,6 +33,7 @@ export const en = {
   'state.saving': 'Saving…', 'state.saved': 'Saved in browser',
   'state.nosave': 'Autosave unavailable', 'state.empty': 'Empty',
   'file.bound': 'File: {name}',
+  'cover.text': 'Syncing with disk…',
 
   // “New file” dialog
   'dlg.title': 'New file', 'dlg.md': 'Markdown', 'dlg.txt': 'Text', 'dlg.cancel': 'Cancel',
@@ -50,6 +51,11 @@ export const en = {
   'confirm.close': 'You have unsaved changes. They will remain only in the browser autosave. Close the file?',
   'confirm.erase': 'Erase the file from browser memory? The autosaved copy will be deleted permanently. The file on disk will not change.',
   'confirm.recentDel': 'Remove this document from the list? Its autosaved copy will be deleted.',
+  'confirm.external': 'The file “{name}” has changed on disk since you opened it (possibly in another program). Overwrite it with your version? Changes made on disk will be lost.',
+  'toast.conflict': 'Not saved: the file changed on disk. “Save as” will keep a copy',
+  'toast.noAccess': 'No access to the file — allow writing',
+  'confirm.diskNewer': 'The file “{name}” changed on disk, and you have unsaved edits in Recent. OK: load the version from disk (your edits will be lost). Cancel: keep your version.',
+  'toast.pulled': 'Loaded changes from disk: {name}',
 
   // Formatting placeholders
   'ph.bold': 'bold', 'ph.italic': 'italic', 'ph.text': 'text', 'ph.code': 'code',

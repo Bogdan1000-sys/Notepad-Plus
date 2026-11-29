@@ -21,7 +21,7 @@
 
   <body data-view="split" data-screen="empty">
         <header>
-      <input class="name" id="name" value="untitled.txt" spellcheck="false" data-i18n-aria="file.name">
+      <input class="name" id="name" value="" spellcheck="false" data-i18n-aria="file.name">
       <button id="new" data-i18n="new" data-i18n-title="new.title">Новый</button>
       <button id="open" data-i18n="open" data-i18n-title="open.title">Открыть</button>
       <div class="hd"></div>
@@ -85,6 +85,10 @@
           <ul id="recentList"></ul>
           <p id="recentEmpty" data-i18n="restore.none" hidden>нет сохранённого</p>
         </div>
+      </div>
+      <div class="cover" aria-live="polite">
+        <span class="spinner"></span>
+        <span data-i18n="cover.text">Синхронизация с диском…</span>
       </div>
     </main>
 
