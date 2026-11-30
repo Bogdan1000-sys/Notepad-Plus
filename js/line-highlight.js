@@ -41,7 +41,12 @@ function topBlocks(root) {
 /** Диапазон строк блока (или пункта списка), в котором лежит узел. Берётся из data-ls/data-le. */
 function rangeAt(node, offset) {
   const root = el.preview;
-  if (node === root) node = root.children[Math.min(offset, root.children.length - 1)];
+  if (node === root) {
+    const kids = [...root.childNodes];
+    const isEl = (n) => n.nodeType === 1;
+    const prev = kids.slice(0, offset).reverse().find(isEl);
+    node = prev?.tagName === 'HR' ? prev : kids.slice(offset).find(isEl) ?? prev;
+  }
   let block = node;
   while (block && block.parentNode !== root) block = block.parentNode;
   if (!block || block.nodeType !== 1) return null;

@@ -18,6 +18,12 @@ export function initPreviewEditing() {
 
   preview.addEventListener('input', onPreviewInput);
 
+  // Линия нередактируемая: курсор не раздваивается «до/после» неё
+  const lockHr = () => preview.querySelectorAll('hr:not([contenteditable])')
+    .forEach((hr) => hr.setAttribute('contenteditable', 'false'));
+  new MutationObserver(lockHr).observe(preview, { childList: true });
+  lockHr();
+
   preview.addEventListener('click', (e) => {
     if (e.target.matches('input[type=checkbox]')) onPreviewInput();
     const link = e.target.closest('a');

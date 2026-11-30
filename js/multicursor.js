@@ -9,6 +9,9 @@ const ed = el.editor;
 let extra = [];
 let internal = false; // наша же правка: не сбрасывать курсоры
 
+let undoStack = []; // мультикурсорные правки, которые можно откатить: позиции курсоров до/после
+let redoStack = [];
+
 const lo = (s) => Math.min(s.a, s.h);
 const hi = (s) => Math.max(s.a, s.h);
 const primary = () => (ed.selectionDirection === 'backward'
@@ -71,45 +74,84 @@ function addNext() {
   reveal(i);
 }
 
+/** Заменяет src[from, to) на text через родной undo-стек. */
+function replaceRange(from, to, text) {
+  ed.setSelectionRange(from, to);
+  let ok = false;
+  try { ok = text ? document.execCommand('insertText', false, text) : document.execCommand('delete'); } catch { /* ignore */ }
+  if (!ok) { ed.setRangeText(text, from, to, 'end'); }
+}
+
 /** Правка во всех курсорах сразу. kind: 'ins' | 'back' | 'fwd'. */
 function applyEdit(kind, text = '') {
   const src = ed.value;
+  const before = { main: primary(), extra: extra.map((s) => ({ ...s })) };
   const all = [...extra.map((s) => ({ ...s })), { ...primary(), main: true }].sort((x, y) => lo(x) - lo(y));
-  let out = '', last = 0;
+  let out = '', last = 0, start = -1;
   for (const s of all) {
     let from = lo(s), to = hi(s);
     if (from === to && kind === 'back') from = Math.max(0, from - 1);
     if (from === to && kind === 'fwd') to = Math.min(src.length, to + 1);
     from = Math.max(from, last);
     to = Math.max(to, from);
+    if (start < 0) start = from;
     out += src.slice(last, from) + (kind === 'ins' ? text : '');
     s.pos = out.length;
     last = to;
   }
+  
+  const mid = out.slice(start); // заменяет src[start, last)
   out += src.slice(last);
+  if (start === last && !mid) return; // ничего не изменилось
+
   const top = ed.scrollTop;
   const main = all.find((s) => s.main);
+
   internal = true;
-  ed.value = out;
+  replaceRange(start, last, mid); // input-событие приходит само
   ed.setSelectionRange(main.pos, main.pos);
   ed.scrollTop = top;
   extra = dedupe(all.filter((s) => !s.main).map((s) => ({ a: s.pos, h: s.pos })), { a: main.pos, h: main.pos });
-  ed.dispatchEvent(new Event('input'));
+
+  undoStack.push({
+    from: start, endBefore: last, endAfter: start + mid.length,
+    removed: src.slice(start, last), mid, lenBefore: src.length, lenAfter: out.length,
+    before, after: { main: { a: main.pos, h: main.pos }, extra: extra.map((s) => ({ ...s })) },
+  });
+  if (undoStack.length > 30) undoStack.shift();
+  redoStack = [];
+
   internal = false;
   paint();
 }
 
-function step(s, key, shift, text) {
+const isWord = (ch) => ch !== undefined && /[\p{L}\p{N}_]/u.test(ch);
+
+/** Граница слова: влево — начало слова, вправо — его конец. */
+function wordEdge(text, pos, dir) {
+  let i = pos;
+  if (dir < 0) {
+    while (i > 0 && !isWord(text[i - 1])) i--;
+    while (i > 0 && isWord(text[i - 1])) i--;
+  } else {
+    while (i < text.length && !isWord(text[i])) i++;
+    while (i < text.length && isWord(text[i])) i++;
+  }
+  return i;
+}
+
+function step(s, key, shift, text, ctrl) {
   const pos = s.h;
   const ls = text.lastIndexOf('\n', pos - 1) + 1;
   let le = text.indexOf('\n', pos);
   if (le < 0) le = text.length;
   const col = pos - ls;
+  const collapse = !shift && !ctrl && s.a !== s.h;
   let n = pos;
-  if (key === 'ArrowLeft') n = !shift && s.a !== s.h ? lo(s) : Math.max(0, pos - 1);
-  else if (key === 'ArrowRight') n = !shift && s.a !== s.h ? hi(s) : Math.min(text.length, pos + 1);
-  else if (key === 'Home') n = ls;
-  else if (key === 'End') n = le;
+  if (key === 'ArrowLeft') n = collapse ? lo(s) : ctrl ? wordEdge(text, pos, -1) : Math.max(0, pos - 1);
+  else if (key === 'ArrowRight') n = collapse ? hi(s) : ctrl ? wordEdge(text, pos, 1) : Math.min(text.length, pos + 1);
+  else if (key === 'Home') n = ctrl ? 0 : ls;
+  else if (key === 'End') n = ctrl ? text.length : le;
   else if (key === 'ArrowUp') n = ls === 0 ? 0 : Math.min((ls < 2 ? 0 : text.lastIndexOf('\n', ls - 2) + 1) + col, ls - 1);
   else if (key === 'ArrowDown') {
     let ne = text.indexOf('\n', le + 1);
@@ -121,7 +163,9 @@ function step(s, key, shift, text) {
 }
 
 const MOVES = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
-const PASS = ['c', 'v', 'x', 'a', 'f', 's', 'o', 'с', 'м', 'ч', 'ф', 'а', 'ы', 'щ']; // эти сочетания курсоры не сбрасывают
+const PASS = ['c', 'v', 'x', 'a', 'f', 's', 'o',
+              'с', 'м', 'ч', 'ф', 'а', 'ы', 'щ']; // эти сочетания курсоры не сбрасывают
+const MODIFIERS = ['Control', 'Shift', 'Alt', 'AltGraph', 'Meta', 'CapsLock']; // сами по себе курсоры не сбрасывают
 
 function onKeydown(e) {
   const mod = e.ctrlKey || e.metaKey;
@@ -132,8 +176,9 @@ function onKeydown(e) {
     return;
   }
   if (!extra.length) return;
+  if (MODIFIERS.includes(e.key)) return;
   if (e.key === 'Escape') { e.preventDefault(); clear(); return; }
-  if (mod) { if (!PASS.includes(e.key.toLowerCase())) clear(); return; }
+  if (mod && !MOVES.includes(e.key)) return; // остальное сбросит beforeinput/input, если изменит текст
   const handled = e.key === 'Tab' || e.key === 'Enter' || MOVES.includes(e.key);
   if (!handled || e.altKey) return;
   e.preventDefault();
@@ -141,7 +186,7 @@ function onKeydown(e) {
   if (e.key === 'Tab') { applyEdit('ins', '  '); return; }
   if (e.key === 'Enter') { applyEdit('ins', '\n'); return; }
   const main = primary();
-  [...extra, main].forEach((s) => step(s, e.key, e.shiftKey, ed.value));
+  [...extra, main].forEach((s) => step(s, e.key, e.shiftKey, ed.value, mod));
   setPrimary(main);
   extra = dedupe(extra, main);
   paint();
@@ -149,7 +194,7 @@ function onKeydown(e) {
 }
 
 function onBeforeInput(e) {
-  if (!extra.length) return;
+  if (internal || !extra.length) return;
   const type = e.inputType;
   if (type === 'insertText' || type === 'insertFromPaste') {
     e.preventDefault();
@@ -163,14 +208,48 @@ function onBeforeInput(e) {
   } else if (type === 'deleteContentForward') {
     e.preventDefault();
     applyEdit('fwd');
-  } else {
-    clear(); // отмена, вырезание и прочее: работаем как обычно, с одним курсором
+  } else if (!type.startsWith('history')) {
+    clear(); // вырезание, перетаскивание и прочее: работаем как обычно, с одним курсором
   }
+}
+
+/** Ctrl+X: вырезает все выделения, в буфер идут через перевод строки. Пустые курсоры ничего не режут. */
+function onCut(e) {
+  if (!extra.length) return;
+  const src = ed.value;
+  const picked = [...extra, primary()]
+    .sort((x, y) => lo(x) - lo(y))
+    .filter((s) => lo(s) < hi(s))
+    .map((s) => src.slice(lo(s), hi(s)));
+  if (!picked.length) return; // выделений нет: пусть работает как обычно
+  e.preventDefault();
+  e.clipboardData.setData('text/plain', picked.join('\n'));
+  applyEdit('cut');
+}
+
+/** После Ctrl+Z / Ctrl+Y: если откатилась именно наша правка, возвращает курсоры. */
+function restoreHistory(undo) {
+  const stack = undo ? undoStack : redoStack;
+  const rec = stack[stack.length - 1];
+  if (!rec) return false;
+  const end = undo ? rec.endBefore : rec.endAfter;
+  const text = undo ? rec.removed : rec.mid;
+  // сверяем и длину, и сам кусок: если история разошлась с нашим стеком, ничего не трогаем
+  if (ed.value.length !== (undo ? rec.lenBefore : rec.lenAfter) || ed.value.slice(rec.from, end) !== text) return false;
+  stack.pop();
+  (undo ? redoStack : undoStack).push(rec);
+  const s = undo ? rec.before : rec.after;
+  setPrimary(s.main);
+  extra = dedupe(s.extra, s.main);
+  paint();
+  reveal(s.main.h);
+  return true;
 }
 
 export function initMulticursor() {
   ed.addEventListener('keydown', onKeydown, { capture: true });
   ed.addEventListener('beforeinput', onBeforeInput);
+  ed.addEventListener('cut', onCut);
   ed.addEventListener('mousedown', (e) => {
     if (e.altKey && e.button === 0) {
       e.preventDefault();
@@ -181,6 +260,12 @@ export function initMulticursor() {
       clear();
     }
   });
-  ed.addEventListener('input', () => { if (!internal) clear(); });
-  ed.addEventListener('textset', clear);
+  ed.addEventListener('input', (e) => {
+    if (internal) return;
+    const hist = e.inputType === 'historyUndo' || e.inputType === 'historyRedo';
+    if (hist && restoreHistory(e.inputType === 'historyUndo')) return;
+    if (!hist) redoStack = []; // новая правка делает повтор невозможным
+    clear();
+  });
+  ed.addEventListener('textset', () => { undoStack = []; redoStack = []; clear(); });
 }
