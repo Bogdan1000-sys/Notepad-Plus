@@ -14,6 +14,9 @@ import { initScrollSync } from './scroll-sync.js';
 import { initPalette } from './palette.js';
 import { t, initI18n } from './i18n.js';
 import { initLanguage } from './language.js';
+import { initMarks } from './marks.js';
+import { initMulticursor } from './multicursor.js';
+import { initFind } from './find.js';
 
 async function newDocument() {
   const type = await askNewFileType();
@@ -48,5 +51,8 @@ initFiles();
 initHeader();
 initEmptyState();
 initLineHighlight();
+initMarks();
+initMulticursor();
+initFind();
 initScrollSync();
 initLeaveGuard();

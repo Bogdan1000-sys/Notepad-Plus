@@ -15,6 +15,10 @@ export const en = {
   mode: 'Mode', 'mode.view': 'Preview', 'mode.edit': 'Editor', 'mode.split': 'Split',
   palette: 'Palette', theme: 'Theme', lang: 'Language',
 
+  'find.ph': 'Find…', 'find.case': 'Match case', 'find.re': 'Regular expression',
+  'find.prev': 'Previous (Shift+Enter)', 'find.next': 'Next (Enter)',
+  'find.close': 'Close (Esc)', 'find.none': 'no matches',
+
   // Formatting toolbar
   tb: 'Formatting',
   'tb.bold': 'Bold (Ctrl+B)', 'tb.italic': 'Italic (Ctrl+I)', 'tb.strike': 'Strikethrough',

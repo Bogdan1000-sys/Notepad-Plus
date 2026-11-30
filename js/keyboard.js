@@ -8,6 +8,10 @@ const ed = el.editor;
 const LIST_ITEM = /^(\s*)([-*+]\s(?:\[[ x]\]\s)?|(\d+)\.\s|>\s)/;
 export const TAB_CHAR = '\u3164';
 
+function handleEsc (e) {
+  e.preventDefault();
+}
+
 /** Tab / Shift+Tab: отступ для строки или выделенных строк. */
 function handleTab(e) {
   e.preventDefault();
@@ -62,6 +66,7 @@ function editorShortcuts(e) {
     if (key === 'i' || key === 'ш') { e.preventDefault(); textActions.italic(); return; }
     if (key === 'k' || key === 'л') { e.preventDefault(); textActions.link(); return; }
   }
+  if (e.key === "Esc") { handleEsc(e); return; }
   if (e.key === 'Tab') { handleTab(e); return; }
   if (e.key === 'Enter' && !e.shiftKey && !mod && ed.selectionStart === ed.selectionEnd) handleEnter(e);
 }

@@ -15,6 +15,10 @@ export const ru = {
   mode: 'Режим', 'mode.view': 'Просмотр', 'mode.edit': 'Редактор', 'mode.split': 'Вместе',
   palette: 'Палитра', theme: 'Тема', lang: 'Язык',
 
+  'find.ph': 'Найти…', 'find.case': 'Учитывать регистр', 'find.re': 'Регулярное выражение',
+  'find.prev': 'Предыдущее (Shift+Enter)', 'find.next': 'Следующее (Enter)',
+  'find.close': 'Закрыть (Esc)', 'find.none': 'нет совпадений',
+
   // Панель форматирования
   tb: 'Форматирование',
   'tb.bold': 'Жирный (Ctrl+B)', 'tb.italic': 'Курсив (Ctrl+I)', 'tb.strike': 'Зачёркнутый',

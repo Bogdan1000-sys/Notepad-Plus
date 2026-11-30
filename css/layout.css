@@ -172,3 +172,28 @@ main.loading .cover { display: grid; }
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation: cover-in .2s .25s forwards; }
 }
+
+/* Слой под текстом: совпадения поиска и дополнительные курсоры */
+.marks { position: absolute; z-index: 0; overflow: hidden; pointer-events: none; }
+.marks > div { position: relative; color: transparent; white-space: pre-wrap; overflow-wrap: break-word; }
+.m-find { background: color-mix(in srgb, var(--acc) 28%, transparent); border-radius: 2px; }
+.m-cur { background: color-mix(in srgb, var(--acc) 60%, transparent); }
+.m-sel { background: var(--sel); }
+.marks i { position: relative; display: inline-block; width: 0; height: 1.3em; vertical-align: text-bottom; }
+.marks i.caret::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; border-left: 2px solid var(--acc); }
+
+/* Панель поиска */
+.find {
+  position: absolute; top: 8px; right: 20px; z-index: 6;
+  display: flex; align-items: center; gap: 4px; padding: 6px;
+  background: var(--bar); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .25);
+}
+.find[hidden] { display: none; }
+.find input {
+  width: 200px; padding: 5px 8px; font: 13px var(--mono);
+  color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
+}
+.find input.bad { border-color: #e5484d; }
+.find button { min-width: 28px; font: 600 12px var(--mono); }
+#findCount { min-width: 8ch; text-align: center; font: 12px var(--mono); color: var(--mute); }

@@ -70,6 +70,16 @@
       <section class="pane" id="edp">
         <div class="editor-box">
           <div class="hl-layer" id="hl" aria-hidden="true"></div>
+          <div class="marks" id="marks" aria-hidden="true"><div></div></div>
+          <div class="find" id="find" hidden>
+            <input id="findInput" spellcheck="false" data-i18n-placeholder="find.ph" data-i18n-aria="find.ph" placeholder="Найти…">
+            <button id="findCase" data-i18n-title="find.case">Aa</button>
+            <button id="findRe" data-i18n-title="find.re">.*</button>
+            <span id="findCount"></span>
+            <button id="findPrev" data-i18n-title="find.prev">↑</button>
+            <button id="findNext" data-i18n-title="find.next">↓</button>
+            <button id="findClose" data-i18n-title="find.close">×</button>
+          </div>
           <div class="gutter" id="gutter" aria-hidden="true"></div>
           <textarea id="ed" spellcheck="false" aria-label="Markdown" data-i18n-placeholder="editor.placeholder" placeholder="Начните писать…"></textarea>
         </div>
