@@ -182,13 +182,32 @@ export async function openFile() {
 }
 
 export async function saveAs() {
-  if (!window.showSaveFilePicker) { download(); return; }
-  try {
-    const name = fileName();
-    const ext = name.match(/\.[^.]+$/)?.[0].toLowerCase() ?? '';
-    const types = !ext || /^\.(md|markdown|txt)$/.test(ext)
-    const handle = await showSaveFilePicker({ types, suggestedName: name });
+  if (!window.showSaveFilePicker) { download(); return; } // Firefox, Safari
+  const name = fileName().replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_'); // символы, запрещённые в именах файлов
+  const ext = name.match(/\.[^.]+$/)?.[0].toLowerCase() ?? '';
+  // Для своего расширения добавляем его в фильтр диалога, иначе браузер может подменить его на .md/.txt
+  const types = !ext || /^\.(md|markdown|txt)$/.test(ext)
+    ? PICKER.types
+    : [{ description: ext.slice(1).toUpperCase(), accept: { 'text/plain': [ext] } }];
 
+  let handle;
+  try {
+    handle = await showSaveFilePicker({ types, suggestedName: name });
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+    console.error('showSaveFilePicker:', err);
+    try {
+      handle = await showSaveFilePicker(); // браузер не принял имя или расширение: пробуем без подсказок
+    } catch (e) {
+      if (e?.name === 'AbortError') return;
+      console.error('showSaveFilePicker (без подсказок):', e);
+      toast(t('toast.pickerFail'));
+      download();
+      return;
+    }
+  }
+
+  try {
     await writeTo(handle);
     fileHandle = handle;
     el.name.value = handle.name;
@@ -198,8 +217,8 @@ export async function saveAs() {
     await rememberHandle(handle);
     toast(t('toast.saved', { name: handle.name }));
   } catch (err) {
-    if (err?.name === 'AbortError') return;
-    download();
+    console.error('saveAs write:', err);
+    toast(t('toast.saveFail'));
   }
 }
 

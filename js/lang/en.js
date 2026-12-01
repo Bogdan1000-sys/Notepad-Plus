@@ -60,6 +60,8 @@ export const en = {
   'toast.noAccess': 'No access to the file — allow writing',
   'confirm.diskNewer': 'The file “{name}” changed on disk, and you have unsaved edits in Recent. OK: load the version from disk (your edits will be lost). Cancel: keep your version.',
   'toast.pulled': 'Loaded changes from disk: {name}',
+  'toast.pickerFail': 'Could not open the save dialog, downloading instead',
+  'toast.saveFail': 'Could not write the file (see the console)',
 
   // Formatting placeholders
   'ph.bold': 'bold', 'ph.italic': 'italic', 'ph.text': 'text', 'ph.code': 'code',
