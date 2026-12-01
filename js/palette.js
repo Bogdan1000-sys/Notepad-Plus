@@ -25,8 +25,19 @@ const button = $('#palette');
 const menu = $('#paletteMenu');
 const items = [];
 
+/** Иконка вкладки под палитру: res/favicons/<id>.png. Ссылку пересоздаём: так её подхватывают все браузеры. */
+function setFavicon(id) {
+  const link = document.createElement('link');
+  link.rel = 'icon';
+  link.type = 'image/png';
+  link.href = `res/favicons/${id}.png`;
+  document.querySelector('link[rel~="icon"]')?.remove();
+  document.head.appendChild(link);
+}
+
 function applyPalette(id) {
   document.documentElement.dataset.palette = id;
+  setFavicon(id);
   items.forEach((item) => item.setAttribute('aria-checked', String(item.dataset.palette === id)));
   store.set(KEYS.palette, id);
 }
