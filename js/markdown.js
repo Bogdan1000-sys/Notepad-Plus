@@ -126,3 +126,21 @@ export function tagBlocks(root, md) {
   });
   return true;
 }
+
+const BLOCK_TAG = /^(P|H[1-6]|UL|OL|PRE|BLOCKQUOTE|TABLE|HR|DIV|DETAILS)$/;
+
+/** Оборачивает «голые» узлы верхнего уровня (первая строка пустого документа, текст после <hr>) в <p>. Курсор сохраняется. */
+export function wrapLooseNodes(root) {
+  const sel = getSelection();
+  const keep = sel.rangeCount && root.contains(sel.anchorNode) && root.contains(sel.focusNode)
+    ? { an: sel.anchorNode, ao: sel.anchorOffset, fn: sel.focusNode, fo: sel.focusOffset } : null;
+  let p = null;
+  for (const node of [...root.childNodes]) {
+    const isBlock = node.nodeType === 1 && BLOCK_TAG.test(node.tagName);
+    const blank = node.nodeType === 3 && !node.nodeValue.trim();
+    if (isBlock || (blank && !p)) { p = null; continue; }
+    if (!p) { p = document.createElement('p'); root.insertBefore(p, node); }
+    p.appendChild(node);
+  }
+  if (keep && keep.an !== root && keep.fn !== root) sel.setBaseAndExtent(keep.an, keep.ao, keep.fn, keep.fo);
+}

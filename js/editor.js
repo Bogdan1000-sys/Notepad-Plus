@@ -1,6 +1,6 @@
 /** Состояние документа: рендер просмотра, статистика, автосохранение, синхронизация панелей. */
 import { el } from './dom.js';
-import { mdToHtml, htmlToMd, canConvertBack, tagBlocks } from './markdown.js';
+import { mdToHtml, htmlToMd, canConvertBack, tagBlocks, wrapLooseNodes } from './markdown.js';
 import { loadDocs, saveDoc, newDocId } from './storage.js';
 import { lockDoc } from './locks.js';
 import { t, onLangChange } from './i18n.js';
@@ -85,6 +85,7 @@ export function onEditorInput() {
 function syncFromPreview() {
   syncTimer = 0;
   const top = el.editor.scrollTop;
+  wrapLooseNodes(el.preview);
   el.editor.value = htmlToMd(el.preview.innerHTML);
   el.editor.scrollTop = top;
   tagBlocks(el.preview, el.editor.value);
