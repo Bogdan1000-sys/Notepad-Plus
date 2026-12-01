@@ -192,7 +192,7 @@ export async function saveAs() {
 
   let handle;
   try {
-    handle = await showSaveFilePicker({ types, suggestedName: name });
+    handle = await showSaveFilePicker({ types, suggestedName: name, ...(fileHandle && { startIn: fileHandle }) });
   } catch (err) {
     if (err?.name === 'AbortError') return;
     console.error('showSaveFilePicker:', err);
@@ -231,8 +231,11 @@ async function safeToOverwrite(handle) {
   return confirm(t('confirm.external', { name: handle.name }));
 }
 
+/** Имя в поле отличается от имени привязанного файла: это новое имя, а не сохранение в тот же файл. */
+const renamed = () => Boolean(fileHandle) && fileName() !== fileHandle.name;
+
 export async function save() {
-  if (fileHandle) {
+  if (fileHandle && !renamed()) {
     if (!(await canWrite(fileHandle))) { toast(t('toast.noAccess')); return; } // привязку не трогаем: спросим снова
     if (!(await safeToOverwrite(fileHandle))) { toast(t('toast.conflict')); return; }
     try {
