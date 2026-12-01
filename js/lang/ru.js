@@ -40,7 +40,7 @@ export const ru = {
   'cover.text': 'Синхронизация с диском…',
 
   // Диалог «Новый файл»
-  'dlg.title': 'Новый файл', 'dlg.md': 'Markdown', 'dlg.txt': 'Текст', 'dlg.cancel': 'Отмена',
+  'dlg.title': 'Новый файл', 'dlg.md': 'Markdown', 'dlg.txt': 'Текст', 'dlg.cancel': 'Отмена', 'dlg.ext': 'расширение', 'dlg.create': 'Создать',
 
   // Уведомления и подтверждения
   'toast.download': 'Файл отправлен на скачивание',

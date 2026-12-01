@@ -197,3 +197,8 @@ main.loading .cover { display: grid; }
 .find input.bad { border-color: #e5484d; }
 .find button { min-width: 28px; font: 600 12px var(--mono); }
 #findCount { min-width: 8ch; text-align: center; font: 12px var(--mono); color: var(--mute); }
+
+/* Простой текст (.txt): только редактор, без средств Markdown */
+body[data-type="txt"] .tb,
+body[data-type="txt"] .grp,
+body[data-type="txt"] #html { display: none; }

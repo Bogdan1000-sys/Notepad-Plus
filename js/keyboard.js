@@ -54,12 +54,13 @@ export function formatShortcut(e) {
 }
 
 function editorShortcuts(e) {
+  const plain = document.body.dataset.type === 'txt'; // в простом тексте разметка не нужна
   const mod = e.ctrlKey || e.metaKey;
   const fmt = formatShortcut(e);
   
-  if (fmt) { e.preventDefault(); textActions[fmt](); return; }
+  if (fmt && !plain) { e.preventDefault(); textActions[fmt](); return; }
 
-  if (mod && !e.shiftKey && !e.altKey) {
+  if (!plain && mod && !e.shiftKey && !e.altKey) {
     const key = e.key.toLowerCase();
     // русская раскладка: и = b, ш = i, л = k
     if (key === 'b' || key === 'и') { e.preventDefault(); textActions.bold(); return; }
@@ -68,7 +69,7 @@ function editorShortcuts(e) {
   }
   if (e.key === "Esc") { handleEsc(e); return; }
   if (e.key === 'Tab') { handleTab(e); return; }
-  if (e.key === 'Enter' && !e.shiftKey && !mod && ed.selectionStart === ed.selectionEnd) handleEnter(e);
+  if (!plain && e.key === 'Enter' && !e.shiftKey && !mod && ed.selectionStart === ed.selectionEnd) handleEnter(e);
 }
 
 function globalShortcuts(e) {

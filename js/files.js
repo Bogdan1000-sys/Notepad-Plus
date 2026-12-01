@@ -89,7 +89,8 @@ function forgetHandle() {
 
 function fileName() {
   let name = el.name.value.trim() || 'untitled.md';
-  if (!/\.(md|markdown|txt)$/i.test(name)) name += '.md';
+  if (name.endsWith('.')) return name.replace(/\.+$/, ''); // «untitled.» — осознанно без расширения  
+  if (!/\.[^.\s]+$/.test(name)) name += '.md'; // .md дописываем только имени без расширения
   return name;
 }
 
@@ -183,10 +184,15 @@ export async function openFile() {
 export async function saveAs() {
   if (!window.showSaveFilePicker) { download(); return; }
   try {
-    const handle = await showSaveFilePicker({ ...PICKER, suggestedName: fileName() });
+    const name = fileName();
+    const ext = name.match(/\.[^.]+$/)?.[0].toLowerCase() ?? '';
+    const types = !ext || /^\.(md|markdown|txt)$/.test(ext)
+    const handle = await showSaveFilePicker({ types, suggestedName: name });
+
     await writeTo(handle);
     fileHandle = handle;
     el.name.value = handle.name;
+    el.name.dispatchEvent(new Event('namechange'));
     showBinding();
     persist();
     await rememberHandle(handle);

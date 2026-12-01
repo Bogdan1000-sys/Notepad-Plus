@@ -55,6 +55,7 @@ export function showEmpty() {
   el.editor.value = '';
   el.preview.innerHTML = '';
   el.name.value = EMPTY_NAME;
+  el.name.dispatchEvent(new Event('namechange'));
   el.pos.textContent = '';
   el.stats.textContent = '';
   el.state.textContent = '';

@@ -40,7 +40,7 @@ export const en = {
   'cover.text': 'Syncing with disk…',
 
   // “New file” dialog
-  'dlg.title': 'New file', 'dlg.md': 'Markdown', 'dlg.txt': 'Text', 'dlg.cancel': 'Cancel',
+  'dlg.title': 'New file', 'dlg.md': 'Markdown', 'dlg.txt': 'Text', 'dlg.cancel': 'Cancel', 'dlg.ext': 'extension', 'dlg.create': 'Create',
 
   // Toasts and confirmations
   'toast.download': 'File sent to download',

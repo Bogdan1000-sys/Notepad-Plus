@@ -9,6 +9,7 @@ import { captureScroll, restoreScroll } from './scroll-sync.js';
 
 let ready = false; // пока не закончилась initView, ширину не пересчитываем
 let heldPx = 0; // ширина текста в просмотре в px, которую нужно сохранять
+let preferred = 'split'; // режим, который выбрал пользователь (действует для .md)
 
 const period = [35, 80];
 
@@ -25,7 +26,7 @@ function keepPixelWidth(px) {
   if (available) setWidth((px / available) * 100);
 }
 
-export function setView(view) {
+export function setView(view, { remember = true } = {}) {
   if (ready) captureScroll(); // remember the reading position while the old layout is still there
   const prevHadPreview = document.body.dataset.view !== 'edit';
   // Запоминаем ширину только если просмотр был виден. В режиме «Редактор» значение остаётся прежним
@@ -33,7 +34,7 @@ export function setView(view) {
 
   document.body.dataset.view = view;
   $$('[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === view));
-  store.set(KEYS.view, view);
+  if (remember) { preferred = view; store.set(KEYS.view, view); } // принудительный режим для .txt не запоминаем
 
   // Пересчитываем только при включении «Просмотр» или «Вместе»
   if (ready && view !== 'edit' && heldPx) keepPixelWidth(heldPx);
@@ -75,6 +76,19 @@ export function initLeaveGuard() {
   });
 }
 
+/** Markdown — это .md, .markdown и имя без расширения (оно сохраняется как .md). Всё остальное — простой текст. */
+const docType = (name) => {
+  const n = name.trim();
+  return /\.[^.\s]*$/.test(n) && !/\.(md|markdown)$/i.test(n) ? 'txt' : 'md';
+};
+
+function applyType() {
+  const type = isEmpty() ? 'md' : docType(el.name.value);
+  document.body.dataset.type = type;
+  const view = type === 'txt' ? 'edit' : preferred;
+  if (document.body.dataset.view !== view) setView(view, { remember: false });
+}
+
 export function initView() {
   const theme = store.get(KEYS.theme) ||
   (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
@@ -89,4 +103,9 @@ export function initView() {
   });
   initWidth();
   ready = true;
+
+  el.name.addEventListener('change', applyType); // срабатывает по Enter или при уходе из поля
+  el.name.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.name.blur(); });
+  el.name.addEventListener('namechange', applyType);
+  applyType();
 }

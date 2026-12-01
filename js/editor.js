@@ -129,6 +129,7 @@ export function setText(text, name, id) {
   el.editor.value = text;
   el.editor.dispatchEvent(new Event('textset'));
   if (name) el.name.value = name;
+  el.name.dispatchEvent(new Event('namechange'));
   renderPreview();
   updateStats();
   updateCursor();
