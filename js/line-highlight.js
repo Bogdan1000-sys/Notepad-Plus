@@ -61,6 +61,38 @@ function rangeAt(node, offset) {
   return { start: +target.dataset.ls, end: +target.dataset.le };
 }
 
+/** Узел и смещение границ выделения. Край, стоящий на самой границе блока, в блок не входит и сдвигается к соседнему. */
+function trimmedEdges(r) {
+  let [sNode, sOff, eNode, eOff] = [r.startContainer, r.startOffset, r.endContainer, r.endOffset];
+  if (r.collapsed) return [sNode, sOff, eNode, eOff];
+  const top = (node) => {
+    let b = node;
+    while (b && b.parentNode !== el.preview) b = b.parentNode;
+    return b?.nodeType === 1 ? b : null;
+  };
+  const first = top(sNode);
+  const last = top(eNode);
+  if (!first || !last || first === last) return [sNode, sOff, eNode, eOff];
+
+  const probe = document.createRange();
+  probe.setStart(sNode, sOff);
+  probe.setEnd(first, first.childNodes.length);
+  if (!probe.toString().trim()) { // начало стоит в самом конце блока
+    let next = first.nextElementSibling;
+    while (next && next !== last && isEmptyBlock(next)) next = next.nextElementSibling;
+    if (next) [sNode, sOff] = [next, 0];
+  }
+
+  probe.setStart(last, 0);
+  probe.setEnd(eNode, eOff);
+  if (!probe.toString().trim()) { // конец стоит в самом начале блока
+    let prev = last.previousElementSibling;
+    while (prev && prev !== first && isEmptyBlock(prev)) prev = prev.previousElementSibling;
+    if (prev) [eNode, eOff] = [prev, prev.childNodes.length];
+  }
+  return [sNode, sOff, eNode, eOff];
+}
+
 function draw() {
   const { heights, paddingTop } = layout;
   if (!range || !heights.length) { bar.style.display = 'none'; return; }
@@ -81,8 +113,9 @@ function update() {
     draw();
     return;
   }
-  const a = rangeAt(sel.anchorNode, sel.anchorOffset);
-  const b = rangeAt(sel.focusNode, sel.focusOffset);
+  const [sNode, sOff, eNode, eOff] = trimmedEdges(sel.getRangeAt(0));
+  const a = rangeAt(sNode, sOff);
+  const b = rangeAt(eNode, eOff);
   if (!a || !b) { range = null; draw(); return; }
   range = { start: Math.min(a.start, b.start), end: Math.max(a.end, b.end) };
   draw();
