@@ -5,9 +5,9 @@ import { initView, initLeaveGuard } from './view.js';
 import { initToolbar } from './toolbar.js';
 import { initPreviewEditing } from './preview-editing.js';
 import { initKeyboard } from './keyboard.js';
-import { initFiles, openFile, save, saveAs, copyText, resetBinding } from './files.js';
+import { initFiles, openFile, save, saveAs, copyText, resetBinding, getBinding, setBinding } from './files.js';
 import { initLineNumbers } from './line-numbers.js';
-import { initEmptyState, closeFile, eraseFile } from './empty-state.js';
+import { initEmptyState, closeFile, eraseFile, showEmpty } from './empty-state.js';
 import { askNewFileType } from './new-dialog.js';
 import { initLineHighlight } from './line-highlight.js';
 import { initScrollSync } from './scroll-sync.js';
@@ -17,14 +17,13 @@ import { initLanguage } from './language.js';
 import { initMarks } from './marks.js';
 import { initMulticursor } from './multicursor.js';
 import { initFind } from './find.js';
+import { initTabs, openInTab } from './tabs.js';
 
 async function newDocument() {
   const type = await askNewFileType();
   if (!type) return;
-  if (isDirty() && !confirm(t('confirm.new'))) return;
-  resetBinding();
-  setText('', `untitled.${type}`);
-  setTimeout(() => el.editor.focus()); // поле разблокируется чуть позже, после выхода из пустого состояния
+  await openInTab({ name: `untitled.${type}`, text: '' });
+  setTimeout(() => el.editor.focus());
 }
 
 function initHeader() {
@@ -50,6 +49,7 @@ initKeyboard();
 initFiles();
 initHeader();
 initEmptyState();
+initTabs({ onEmpty: showEmpty, getBinding, setBinding });
 initLineHighlight();
 initMarks();
 initMulticursor();

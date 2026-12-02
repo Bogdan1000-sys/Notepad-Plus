@@ -3,8 +3,9 @@ import { el, $, $$ } from './dom.js';
 import { store } from './storage.js';
 import { KEYS } from './config.js';
 
-import { flushPending, isDirty } from './editor.js';
+import { flushPending } from './editor.js';
 import { isEmpty } from './empty-state.js';
+import { anyDirty } from './tabs.js';
 import { captureScroll, restoreScroll } from './scroll-sync.js';
 
 let ready = false; // пока не закончилась initView, ширину не пересчитываем
@@ -70,7 +71,7 @@ export function initLeaveGuard() {
   window.addEventListener('beforeunload', (e) => {
     if (isEmpty()) return;
     flushPending();
-    if (!isDirty()) return;
+    if (!anyDirty()) return;
     e.preventDefault();
     e.returnValue = '';
   });

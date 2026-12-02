@@ -19,6 +19,8 @@ export const ru = {
   'find.prev': 'Предыдущее (Shift+Enter)', 'find.next': 'Следующее (Enter)',
   'find.close': 'Закрыть (Esc)', 'find.none': 'нет совпадений',
 
+  'tabs.start': 'Недавние', 'tabs.add': 'Недавние и создание файлов', 'tabs.close': 'Закрыть вкладку',
+
   // Панель форматирования
   tb: 'Форматирование',
   'tb.bold': 'Жирный (Ctrl+B)', 'tb.italic': 'Курсив (Ctrl+I)', 'tb.strike': 'Зачёркнутый',

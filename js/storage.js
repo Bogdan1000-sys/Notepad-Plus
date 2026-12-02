@@ -14,7 +14,7 @@ export const store = {
   },
 };
 
-const MAX_RECENT = 10;
+const MAX_RECENT = 30; // открытые вкладки тоже живут в «Недавних», 10 записей им не хватит
 
 export const newDocId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 

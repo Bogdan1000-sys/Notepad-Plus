@@ -19,6 +19,8 @@ export const en = {
   'find.prev': 'Previous (Shift+Enter)', 'find.next': 'Next (Enter)',
   'find.close': 'Close (Esc)', 'find.none': 'no matches',
 
+  'tabs.start': 'Recent', 'tabs.add': 'Recent files and new file', 'tabs.close': 'Close tab',
+
   // Formatting toolbar
   tb: 'Formatting',
   'tb.bold': 'Bold (Ctrl+B)', 'tb.italic': 'Italic (Ctrl+I)', 'tb.strike': 'Strikethrough',

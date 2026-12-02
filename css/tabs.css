@@ -1,0 +1,39 @@
+/* Полоса вкладок (как в Photopea) */
+.tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 6px 12px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--bar);
+  border-bottom: 1px solid var(--line);
+}
+.tabs[hidden] { display: none; }
+
+.tab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 90px;
+  max-width: 220px;
+  padding: 6px 6px 6px 12px;
+  font: 12px var(--mono);
+  color: var(--mute);
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+.tab:hover { background: color-mix(in srgb, var(--panel) 55%, transparent); }
+.tab.active { margin-bottom: -1px; color: var(--ink); background: var(--desk); border-color: var(--line); }
+
+.tab-name { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+.tab-x { width: 20px; min-height: 20px; padding: 0; line-height: 1; color: inherit; border-radius: 4px; opacity: .55; }
+.tab:hover .tab-x, .tab.active .tab-x { opacity: 1; }
+.tab-x:hover:not(:disabled) { background: var(--line); border-color: transparent; }
+
+.tab-add { flex: none; align-self: center; width: 26px; min-height: 24px; margin-left: 4px; padding: 0; font-size: 16px; }

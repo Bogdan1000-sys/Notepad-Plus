@@ -9,6 +9,7 @@ import { loadDocs, deleteDoc } from './storage.js';
 import { lockDoc } from './locks.js';
 import { putHandle, getHandle, deleteHandle, allHandles, pruneHandles, hashText } from './handles.js';
 import { t, onLangChange } from './i18n.js';
+import { openInTab, hasTab, activate } from './tabs.js';
 
 const PICKER = {
   types: [{ description: 'Markdown', accept: { 'text/markdown': ['.md', '.markdown'], 'text/plain': ['.txt'] } }],
@@ -27,6 +28,14 @@ function showBinding() {
 export function resetBinding() {
   fileHandle = null;
   diskMtime = null;
+  showBinding();
+}
+
+export const getBinding = () => ({ handle: fileHandle, mtime: diskMtime });
+
+export function setBinding(handle, mtime) {
+  fileHandle = handle;
+  diskMtime = mtime;
   showBinding();
 }
 
@@ -156,18 +165,26 @@ async function rememberHandle(handle) {
   }
 }
 
-/** Открывает прочитанный с диска файл. Если он уже есть в «Недавних», продолжает ту же запись. */
+/** Открывает прочитанный с диска файл во вкладке. Если он уже открыт или есть в «Недавних», продолжает ту же запись. */
 async function openDisk(file, handle = null) {
   const text = await file.text();
   const id = await findDocId(file, text, handle);
-  if (id && !(await lockDoc(id))) { toast(t('recent.busy')); return; } // открыт в другой вкладке
-  fileHandle = handle;
-  setText(text, file.name, id);
-  markSaved();
-  showBinding();
-  diskMtime = handle ? file.lastModified : null;
-  if (handle) putHandle(getDocId(), handle, diskMtime, hashText(text));
+  if (id && hasTab(id)) { activate(id); return; } // файл уже открыт в одной из вкладок
+  if (id && !(await lockDoc(id))) { toast(t('recent.busy')); return; } // открыт в другом окне браузера
+  await openInTab({ id, name: file.name, text, savedText: text, handle, mtime: handle ? file.lastModified : null });
+  if (handle) putHandle(getDocId(), handle, file.lastModified, hashText(text));
   toast(t('toast.opened', { name: file.name }));
+}
+
+/** Открывает запись из «Недавних» во вкладке. Возвращает 'ok' | 'busy' | 'gone'. */
+export async function openRecent(id) {
+  if (hasTab(id)) { activate(id); return 'ok'; }
+  const doc = loadDocs().find((d) => d.id === id);
+  if (!doc) return 'gone';
+  if (!(await lockDoc(id))) return 'busy';
+  await openInTab({ id, name: doc.name, text: doc.text });
+  await bindStoredHandle(id); // привязка к файлу и подтягивание с диска
+  return 'ok';
 }
 
 export async function openFile() {

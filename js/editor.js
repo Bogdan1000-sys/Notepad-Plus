@@ -43,8 +43,14 @@ export function markSaved(text = el.editor.value) {
   updateTitle();
 }
 
+const titleHooks = [];
+/** Подписка на смену заголовка (имя, признак «изменён»): вкладки обновляют по ней свои подписи. */
+export const onTitleChange = (fn) => titleHooks.push(fn);
+export const getSavedText = () => savedText;
+
 /** Заголовок вкладки = имя файла; «•» впереди, если есть несохранённые изменения. */
 export function updateTitle() {
+  titleHooks.forEach((fn) => fn());
   if (document.body.dataset.screen === 'empty') { // ничего не открыто: заголовок без имени файла
     document.title = 'Notepad+';
     return;

@@ -1,9 +1,10 @@
 /** Пустой редактор: ничего не открыто, доступны только «Новый» и «Открыть». */
 import { el, $, $$, esc, toast } from './dom.js';
 import { loadDocs, deleteDoc } from './storage.js';
-import { restoreDoc, getDocId, flushPending, updateTitle, isDirty, discardPending } from './editor.js';
-import { lockedByOthers, unlockDoc } from './locks.js';
-import { resetBinding, bindStoredHandle } from './files.js';
+import { getDocId, updateTitle, discardPending } from './editor.js';
+import { lockedByOthers } from './locks.js';
+import { resetBinding, openRecent } from './files.js';
+import { closeTab } from './tabs.js';
 import { canConvertBack } from './markdown.js';
 import { t, onLangChange, getLang } from './i18n.js';
 import { withCover } from './cover.js';
@@ -61,24 +62,20 @@ export function showEmpty() {
   el.state.textContent = '';
   el.editor.dispatchEvent(new Event('textset'));
   updateTitle();
-  unlockDoc();
   renderRecent();
 }
 
-/** «Закрыть»: сохраняет автосохранение и возвращает пустой редактор. */
+/** «Закрыть»: закрывает активную вкладку (с вопросом, если есть несохранённые изменения). */
 export function closeFile() {
-  flushPending(); // first, so a pending edit from the preview counts when checking for changes
-  if (isDirty() &&
-      !confirm(t('confirm.close'))) return;
-  showEmpty();
+  closeTab();
 }
 
-/** «Стереть»: удаляет автосохранённую копию и возвращает пустой редактор. */
+/** «Стереть»: удаляет автосохранённую копию и закрывает вкладку без вопросов. */
 export function eraseFile() {
   if (!confirm(t('confirm.erase'))) return;
   discardPending();
   deleteDoc(getDocId());
-  showEmpty(); // renderRecent() внутри: «Восстановить» станет неактивной
+  closeTab(undefined, { force: true });
 }
 
 export function initEmptyState() {
@@ -94,11 +91,7 @@ export function initEmptyState() {
     
     if (!btn.classList.contains('recent-del')) {
       const id = btn.dataset.id;
-      withCover(async () => {
-        const r = await restoreDoc(id);
-        if (r === 'ok') await bindStoredHandle(id); // привязка к файлу и подтягивание с диска
-        return r;
-      }).then((r) => {
+      withCover(() => openRecent(id)).then((r) => {
         if (r === 'busy') toast(t('recent.busy'));
         if (r !== 'ok') renderRecent();
       });
