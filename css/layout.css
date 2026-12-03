@@ -46,7 +46,7 @@ header {
 .tb button { min-width: 32px; font: 600 13px var(--mono); }
 
 /* Панель форматирования скрыта, пока её не включили кнопкой «Aa» */
-body:not([data-tb="on"]) .tb { display: none; }
+body[data-tb="off"] .tb { display: none; } /* скрыта вручную кнопкой «Aa» */
 #tbtoggle { font: 600 12px var(--mono); }
 #tbtoggle[aria-pressed="true"] { color: var(--acc); }
 body[data-type="txt"] #tbtoggle { display: none; }

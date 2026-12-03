@@ -43,6 +43,6 @@ export function initToolbar() {
     toggle.setAttribute('aria-pressed', String(on));
     if (save) store.set(KEYS.toolbar, on ? '1' : '0');
   };
-  showToolbar(store.get(KEYS.toolbar) === '1', false);
+  showToolbar(store.get(KEYS.toolbar) !== '0', false); // по умолчанию видна
   toggle.addEventListener('click', () => showToolbar(document.body.dataset.tb !== 'on'));
 }

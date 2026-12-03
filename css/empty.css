@@ -61,4 +61,5 @@ body[data-screen="empty"] .hl-layer { display: none; }
 /* Until a document is opened, only the header, toolbar and the «Restore» button are shown */
 body[data-screen="empty"] #edp,
 body[data-screen="empty"] #pvp,
-body[data-screen="empty"] footer { display: none; }
+body[data-screen="empty"] .tb,
+body[data-screen="empty"] #tbtoggle { display: none; } /* на экране «Недавние» панель и её кнопка не нужны */
