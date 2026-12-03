@@ -21,6 +21,17 @@ button:disabled { opacity: .4; cursor: default; }
   border-radius: 10px;
 }
 .recent h2 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--mute); }
+
+.recent-actions { display: flex; gap: 8px; margin-bottom: 10px; }
+.recent-actions button {
+  flex: 1;
+  padding: 8px 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.recent-actions button:hover { border-color: var(--acc); }
+
 .recent p { margin: 0; font-size: 13px; color: var(--mute); }
 .recent ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .recent li { display: flex; gap: 4px; }

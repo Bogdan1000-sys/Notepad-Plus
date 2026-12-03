@@ -9,44 +9,82 @@ dialog {
 dialog::backdrop { background: rgb(0 0 0 / .45); }
 dialog h2 { margin: 0 0 16px; font: 600 16px var(--mono); }
 
-.dialog-actions { display: flex; gap: 12px; margin-bottom: 12px; }
-.dialog-actions button {
+.dialog-actions { display: flex; gap: 12px; align-items: stretch; margin-bottom: 12px; }
+.dialog-actions > button {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  flex: none;
   gap: 4px;
-  width: stretch;
-  min-width: 130px;
-  padding: 12px 18px;
+  min-width: 96px;
+  padding: 10px 14px;
   font-size: 15px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
-.dialog-actions button:hover { border-color: var(--acc); }
-.dialog-actions span { font: 12px var(--mono); color: var(--mute); }
+.dialog-actions > button:hover { border-color: var(--acc); }
+.dialog-actions > button.sel, .dialog-custom.sel { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); } /* выбранный тип */
+.dialog-actions > button span { font: 12px var(--mono); color: var(--mute); }
 
-.dialog-cancel { display: block; margin: 0 auto; color: var(--mute); width: 100%;}
+.dialog-footer { display: flex; gap: 12px; }
+.dialog-footer button {
+  flex: 1;
+  padding: 9px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.dialog-footer .dialog-ok { border-color: var(--acc); }
+.dialog-cancel { color: var(--mute); }
 
 /* Свой тип файла: точка + расширение */
 .dialog-custom {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-bottom: 12px;
-  padding: 4px 4px 4px 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 12px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
 .dialog-custom:focus-within { border-color: var(--acc); }
 .dialog-custom.bad { border-color: #e5484d; }
-.dialog-custom .dot { font: 600 15px var(--mono); color: var(--mute); }
+.dialog-custom .dot { font: 700 22px var(--mono); line-height: 1; color: var(--acc); }
 .dialog-custom input {
   flex: 1;
   min-width: 0;
   max-width: fit-content;
+  padding: 6px 0;
+  font: 14px var(--mono);
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  outline: none;
+}
+
+dialog { width: min(560px, calc(100vw - 32px)); }
+
+/* Поле имени файла */
+.dialog-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 4px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.dialog-name:focus-within { border-color: var(--acc); }
+.dialog-name.bad { border-color: #e5484d; }
+.dialog-name span { font: 12px var(--mono); color: var(--mute); }
+.dialog-name input {
+  flex: 1;
+  min-width: 0;
   padding: 6px 0;
   font: 14px var(--mono);
   color: var(--ink);

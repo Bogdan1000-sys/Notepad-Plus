@@ -121,6 +121,9 @@ footer {
 .width-ctl { display: flex; align-items: center; gap: 8px; }
 .width-ctl input { width: 120px; accent-color: var(--acc); }
 .width-ctl output { min-width: 4ch; text-align: right; }
+#widthLock { min-height: 0; padding: 0 6px; font-size: 12px; }
+#widthLock[aria-pressed="true"] { color: var(--acc); }
+body[data-view="edit"] #widthLock { display: none; }
 body[data-view="edit"] .width-ctl { display: none; } /* просмотра нет — ползунок не нужен */
 
 /* Перетаскивание файла */

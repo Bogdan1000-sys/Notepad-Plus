@@ -12,7 +12,10 @@ let ready = false; // пока не закончилась initView, ширин�
 let heldPx = 0; // ширина текста в просмотре в px, которую нужно сохранять
 let preferred = 'split'; // режим, который выбрал пользователь (действует для .md)
 
-const period = [35, 80];
+const PERIOD_WIDTH = [35, 80];
+const LOCK_WIDTH = { view: 38, split: 80 }; // ширина, которую удерживает замок
+
+let widthLock = store.get(KEYS.widthLock) === '1';
 
 /** Ширина контентной области окна просмотра в px (0, если панель скрыта). */
 function previewContentWidth() {
@@ -38,7 +41,10 @@ export function setView(view, { remember = true } = {}) {
   if (remember) { preferred = view; store.set(KEYS.view, view); } // принудительный режим для .txt не запоминаем
 
   // Пересчитываем только при включении «Просмотр» или «Вместе»
-  if (ready && view !== 'edit' && heldPx) keepPixelWidth(heldPx);
+  if (view !== 'edit') {
+    if (widthLock) setWidth(LOCK_WIDTH[view], false);
+    else if (ready && heldPx) keepPixelWidth(heldPx);
+  }
   if (ready) restoreScroll();
 }
 
@@ -53,18 +59,44 @@ function toggleTheme(el) {
   applyTheme(current === 'dark' ? 'light' : 'dark', el);  
 }
 
-function setWidth(percent) {
-  const value = Math.min(period[1], Math.max(period[0], percent));
+function setWidth(percent, save = true) {
+  const value = Math.min(PERIOD_WIDTH[1], Math.max(PERIOD_WIDTH[0], percent));
   document.documentElement.style.setProperty('--md-width', `${value}%`);
   $('#width').value = Math.round(value);
   $('#widthOut').textContent = `${Math.round(value)}%`;
-  store.set(KEYS.width, value.toFixed(2));
+  if (save) store.set(KEYS.width, value.toFixed(2)); // навязанную замком ширину не запоминаем
+}
+
+function applyLockedWidth() {
+  const w = LOCK_WIDTH[document.body.dataset.view];
+  if (widthLock && w) setWidth(w, false);
+}
+
+function paintLock() {
+  const btn = $('#widthLock');
+  btn.setAttribute('aria-pressed', String(widthLock));
+  btn.textContent = widthLock ? '🔒' : '🔓';
+  $('#width').disabled = widthLock;
+}
+
+function setLock(on) {
+  widthLock = on;
+  store.set(KEYS.widthLock, on ? '1' : '0');
+  if (on) applyLockedWidth();
+  else {
+    const saved = Number(store.get(KEYS.width)); // возвращаем выбранную вручную ширину
+    if (saved >= PERIOD_WIDTH[0] && saved <= PERIOD_WIDTH[1]) setWidth(saved);
+  }
+  paintLock();
 }
 
 function initWidth() {
   const saved = Number(store.get(KEYS.width));
-  setWidth(saved >= period[0] && saved <= period[1] ? saved : Number($('#width').value));
+  setWidth(saved >= PERIOD_WIDTH[0] && saved <= PERIOD_WIDTH[1] ? saved : Number($('#width').value));
   $('#width').addEventListener('input', (e) => setWidth(Number(e.target.value)));
+  $('#widthLock').addEventListener('click', () => setLock(!widthLock));
+  paintLock();
+  applyLockedWidth();
 }
 
 export function initLeaveGuard() {

@@ -103,6 +103,9 @@ export function initEmptyState() {
     renderRecent();
   });
 
+  $('#recentNew').addEventListener('click', () => $('#new').click());
+  $('#recentOpen').addEventListener('click', () => $('#open').click());
+
   // другие вкладки могут открыть или закрыть документ в любой момент
   setInterval(() => { if (isEmpty() && !document.hidden) renderRecent(); }, 2000);
   window.addEventListener('focus', () => { if (isEmpty()) renderRecent(); });

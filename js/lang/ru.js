@@ -33,7 +33,7 @@ export const ru = {
   'editor.placeholder': 'Начните писать…',
   'preview.aria': 'Просмотр с возможностью редактирования',
   recent: 'Недавние', 'recent.del': 'Убрать из списка', 'restore.none': 'нет сохранённого', 'recent.busy': 'Открыт в другой вкладке',
-  width: 'Ширина', 'width.title': 'Ширина текста в просмотре',
+  width: 'Ширина', 'width.title': 'Ширина текста в просмотре', 'widthLock.title': 'Удерживать ширину: 40% в «Просмотре», 80% в «Вместе»',
   pos: 'Стр {line}, Ст {col}',
   stats: '{words} слов · {chars} символов · {lines} строк · ~{min} мин чтения',
   'state.saving': 'Сохраняется…', 'state.saved': 'Сохранено в браузере',
@@ -42,7 +42,7 @@ export const ru = {
   'cover.text': 'Синхронизация с диском…',
 
   // Диалог «Новый файл»
-  'dlg.title': 'Новый файл', 'dlg.md': 'Markdown', 'dlg.txt': 'Текст', 'dlg.cancel': 'Отмена', 'dlg.ext': 'расширение', 'dlg.create': 'Создать',
+  'dlg.title': 'Новый файл', 'dlg.md': 'Markdown', 'dlg.txt': 'Текст', 'dlg.cancel': 'Отмена', 'dlg.ext': 'расширение', 'dlg.create': 'Создать', 'dlg.name': 'Имя',
 
   // Уведомления и подтверждения
   'toast.download': 'Файл отправлен на скачивание',

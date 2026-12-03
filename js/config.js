@@ -8,6 +8,8 @@ export const KEYS = {
   palette: 'mdedit:palette',
   lang: 'mdedit:lang',
   toolbar: 'mdedit:toolbar',
+  widthLock: 'mdedit:widthLock',
+  newType: 'mdedit:newType',
 };
 
 /** Текст, который показывается при первом запуске. */

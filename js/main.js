@@ -20,9 +20,9 @@ import { initFind } from './find.js';
 import { initTabs, openInTab } from './tabs.js';
 
 async function newDocument() {
-  const type = await askNewFileType();
-  if (!type) return;
-  await openInTab({ name: `untitled.${type}`, text: '' });
+  const name = await askNewFileType();
+  if (!name) return;
+  await openInTab({ name, text: '' });
   setTimeout(() => el.editor.focus());
 }
 

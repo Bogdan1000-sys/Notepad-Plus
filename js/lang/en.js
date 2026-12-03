@@ -33,7 +33,7 @@ export const en = {
   'editor.placeholder': 'Start writing…',
   'preview.aria': 'Preview (editable)',
   recent: 'Recent', 'recent.del': 'Remove from list', 'restore.none': 'nothing saved', 'recent.busy': 'Open in another tab',
-  width: 'Width', 'width.title': 'Text width in preview',
+  width: 'Width', 'width.title': 'Text width in preview', 'widthLock.title': 'Lock width: 40% in View, 80% in Split',
   pos: 'Ln {line}, Col {col}',
   stats: '{words} words · {chars} characters · {lines} lines · ~{min} min read',
   'state.saving': 'Saving…', 'state.saved': 'Saved in browser',
@@ -42,7 +42,7 @@ export const en = {
   'cover.text': 'Syncing with disk…',
 
   // “New file” dialog
-  'dlg.title': 'New file', 'dlg.md': 'Markdown', 'dlg.txt': 'Text', 'dlg.cancel': 'Cancel', 'dlg.ext': 'extension', 'dlg.create': 'Create',
+  'dlg.title': 'New file', 'dlg.md': 'Markdown', 'dlg.txt': 'Text', 'dlg.cancel': 'Cancel', 'dlg.ext': 'extension', 'dlg.create': 'Create', 'dlg.name': 'Name',
 
   // Toasts and confirmations
   'toast.download': 'File sent to download',

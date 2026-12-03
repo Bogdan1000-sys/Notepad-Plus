@@ -96,6 +96,10 @@
       <div class="restore-wrap">
         <div class="recent">
           <h2 data-i18n="recent">Недавние</h2>
+          <div class="recent-actions">
+            <button type="button" id="recentNew" data-i18n="dlg.create">Создать</button>
+            <button type="button" id="recentOpen" data-i18n="open">Открыть</button>
+          </div>
           <ul id="recentList"></ul>
           <p id="recentEmpty" data-i18n="restore.none" hidden>нет сохранённого</p>
         </div>
@@ -116,6 +120,7 @@
         <input type="range" id="width" min="35" max="80" step="5" value="50">
         <output id="widthOut">50%</output>
       </label>
+      <button id="widthLock" data-i18n-title="widthLock.title" aria-pressed="false">🔓</button>
       <span id="state">—</span>
     </footer>
     <div class="toast" id="toast"></div>
@@ -125,17 +130,23 @@
     <dialog id="newDialog">
       <form method="dialog">
         <h2 data-i18n="dlg.title">Новый файл</h2>
+        <label class="dialog-name">
+          <span data-i18n="dlg.name">Имя</span>
+          <input id="newName" value="untitled" maxlength="100" spellcheck="false" autocomplete="off" data-i18n-aria="dlg.name">
+        </label>
         <div class="dialog-actions">
-          <button value="md" data-i18n="dlg.md">Markdown<span>.md</span></button>
-          <button value="txt" data-i18n="dlg.txt">Текст<span>.txt</span></button>
+          <button type="button" data-ext="md" data-i18n="dlg.md">Markdown<span>.md</span></button>
+          <button type="button" data-ext="txt" data-i18n="dlg.txt">Текст<span>.txt</span></button>
+          <div class="dialog-custom">
+            <span class="dot">.</span>
+            <input id="customExt" maxlength="10" spellcheck="false" autocomplete="off" autocapitalize="off"
+                   data-i18n-placeholder="dlg.ext" data-i18n-aria="dlg.ext" placeholder="расширение">
+          </div>
         </div>
-        <div class="dialog-custom">
-          <span class="dot">.</span>
-          <input id="customExt" maxlength="10" spellcheck="false" autocomplete="off" autocapitalize="off"
-                 data-i18n-placeholder="dlg.ext" data-i18n-aria="dlg.ext" placeholder="расширение">
-          <button type="button" id="customCreate" data-i18n="dlg.create">Создать</button>
+        <div class="dialog-footer">
+          <button value="" class="dialog-cancel" data-i18n="dlg.cancel">Отмена</button>
+          <button type="button" id="newCreate" class="dialog-ok" data-i18n="dlg.create">Создать</button>
         </div>
-        <button value="" class="dialog-cancel" data-i18n="dlg.cancel">Отмена</button>
       </form>
     </dialog>
 
