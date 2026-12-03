@@ -13,7 +13,7 @@ export const ru = {
   close: 'Закрыть', 'close.title': 'Закрыть файл',
   erase: 'Стереть', 'erase.title': 'Стереть файл из памяти браузера',
   mode: 'Режим', 'mode.view': 'Просмотр', 'mode.edit': 'Редактор', 'mode.split': 'Вместе',
-  palette: 'Палитра', theme: 'Тема', lang: 'Язык',
+  palette: 'Палитра', theme: 'Тема', lang: 'Язык', tbtoggle: 'Панель форматирования',
 
   'find.ph': 'Найти…', 'find.case': 'Учитывать регистр', 'find.re': 'Регулярное выражение',
   'find.prev': 'Предыдущее (Shift+Enter)', 'find.next': 'Следующее (Enter)',

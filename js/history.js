@@ -1,6 +1,6 @@
 /** Своя история правок редактора: у каждой вкладки свой стек, поэтому отмена переживает переключение вкладок. */
 import { el } from './dom.js';
-import { flushPending } from './editor.js';
+import { flushPending, renderPreview } from './editor.js';
 
 const MAX = 500;
 const ed = el.editor;
@@ -60,10 +60,61 @@ function apply(undo) {
   applying = false;
 }
 
-/** Отмена/повтор. Если фокус в просмотре, сначала доводим его отложенную правку до Markdown. */
+function placeCaret(node, off) {
+  const r = document.createRange();
+  r.setStart(node, off);
+  r.collapse(true);
+  el.preview.focus({ preventScroll: true });
+  const sel = getSelection();
+  sel.removeAllRanges();
+  sel.addRange(r);
+  (node.parentElement ?? el.preview).scrollIntoView({ block: 'nearest' });
+}
+
+/** Позиция курсора в просмотре как смещение в тексте (-1, если курсора там нет). */
+function previewOffset() {
+  const sel = getSelection();
+  if (!sel.rangeCount || !el.preview.contains(sel.anchorNode)) return -1;
+  const r = document.createRange();
+  r.selectNodeContents(el.preview);
+  r.setEnd(sel.anchorNode, sel.anchorOffset);
+  return r.toString().length;
+}
+
+function restoreOffset(off) {
+  const walker = document.createTreeWalker(el.preview, NodeFilter.SHOW_TEXT);
+  let left = Math.max(0, off);
+  let last = null;
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    last = n;
+    if (left <= n.nodeValue.length) { placeCaret(n, left); return; }
+    left -= n.nodeValue.length;
+  }
+  if (last) placeCaret(last, last.nodeValue.length);
+}
+
+/** Отмена/повтор. Если фокус в просмотре, ищем место правки по разнице видимого текста до и после. */
 function step(undo, node) {
-  if (node !== ed) flushPending();
+  if (node === ed) { apply(undo); return; }
+  flushPending();
+  const saved = previewOffset();
+  const oldText = el.preview.textContent;
+  const before = ed.value;
   apply(undo);
+  if (ed.value === before) return; // откатывать было нечего
+  flushPending(); // сбрасывает отложенный рендер: он бы стёр курсор
+  renderPreview();
+  const newText = el.preview.textContent;
+  if (saved < 0) return;
+  if (oldText === newText) { restoreOffset(saved); return; } // поменялось только форматирование
+  const max = Math.min(oldText.length, newText.length);
+  let p = 0;
+  while (p < max && oldText.charCodeAt(p) === newText.charCodeAt(p)) p++;
+  // при повторяющихся символах выбираем вариант, ближайший к прежнему курсору
+  p = Math.min(p, Math.max(0, saved - Math.max(0, oldText.length - newText.length)));
+  let q = 0;
+  while (q < max - p && oldText.charCodeAt(oldText.length - 1 - q) === newText.charCodeAt(newText.length - 1 - q)) q++;
+  restoreOffset(newText.length - q); // курсор в конец изменившегося куска
 }
 
 export function initHistory() {

@@ -13,7 +13,7 @@ export const en = {
   close: 'Close', 'close.title': 'Close file',
   erase: 'Erase', 'erase.title': 'Erase the file from browser memory',
   mode: 'Mode', 'mode.view': 'Preview', 'mode.edit': 'Editor', 'mode.split': 'Split',
-  palette: 'Palette', theme: 'Theme', lang: 'Language',
+  palette: 'Palette', theme: 'Theme', lang: 'Language', tbtoggle: 'Formatting toolbar',
 
   'find.ph': 'Find…', 'find.case': 'Match case', 'find.re': 'Regular expression',
   'find.prev': 'Previous (Shift+Enter)', 'find.next': 'Next (Enter)',

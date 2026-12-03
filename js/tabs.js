@@ -116,6 +116,7 @@ function makeTab(tab, isStart = false) {
   const node = document.createElement('div');
   node.className = `tab${isStart || tab === active ? ' active' : ''}${isStart ? ' tab-start' : ''}`;
   node.setAttribute('role', 'tab');
+  node.draggable = !isStart; // вкладку «Недавние» не перетаскиваем
   node.innerHTML = '<span class="tab-name"></span><button class="tab-x" tabindex="-1">×</button>';
   node.querySelector('.tab-x').setAttribute('aria-label', t('tabs.close'));
   if (isStart) node.querySelector('.tab-name').textContent = t('tabs.start');
@@ -151,6 +152,63 @@ function onTabClick(e, middle = false) {
   else activate(node.dataset.id);
 }
 
+/* ---------- перетаскивание вкладок ---------- */
+let dragId = null;
+
+/** Индекс вставки по положению курсора. */
+function dropIndex(e) {
+  const nodes = [...bar.querySelectorAll('.tab[data-id]')];
+  const i = nodes.findIndex((n) => { const r = n.getBoundingClientRect(); return e.clientX < r.left + r.width / 2; });
+  return i < 0 ? nodes.length : i;
+}
+
+function clearDrop() {
+  bar.querySelectorAll('.drop-before, .drop-after').forEach((n) => n.classList.remove('drop-before', 'drop-after'));
+}
+
+function endDrag() {
+  dragId = null;
+  clearDrop();
+  bar.querySelector('.dragging')?.classList.remove('dragging');
+}
+
+function initDrag() {
+  bar.addEventListener('dragstart', (e) => {
+    const node = e.target.closest?.('.tab[data-id]');
+    if (!node) return;
+    dragId = node.dataset.id;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', dragId);
+    node.classList.add('dragging');
+  });
+  bar.addEventListener('dragover', (e) => {
+    if (!dragId) return;
+    e.preventDefault();
+    clearDrop();
+    const nodes = [...bar.querySelectorAll('.tab[data-id]')];
+    const i = dropIndex(e);
+    if (i < nodes.length) nodes[i].classList.add('drop-before');
+    else nodes[nodes.length - 1]?.classList.add('drop-after');
+    const r = bar.getBoundingClientRect(); // автопрокрутка у краёв полосы
+    if (e.clientX < r.left + 40) bar.scrollLeft -= 14;
+    else if (e.clientX > r.right - 40) bar.scrollLeft += 14;
+  });
+  bar.addEventListener('dragleave', (e) => { if (!bar.contains(e.relatedTarget)) clearDrop(); });
+  bar.addEventListener('drop', (e) => {
+    if (!dragId) return;
+    e.preventDefault();
+    const from = tabs.findIndex((x) => x.id === dragId);
+    let to = dropIndex(e);
+    if (from >= 0) {
+      if (to > from) to--;
+      tabs.splice(to, 0, ...tabs.splice(from, 1));
+    }
+    endDrag();
+    render();
+  });
+  bar.addEventListener('dragend', endDrag);
+}
+
 export function initTabs(adapters) {
   io = adapters;
   initHistory();
@@ -160,5 +218,6 @@ export function initTabs(adapters) {
   bar.addEventListener('auxclick', (e) => { if (e.button === 1) onTabClick(e, true); });
   bar.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }); // без автопрокрутки
   bar.addEventListener('wheel', (e) => { if (e.deltaY) { bar.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  initDrag();
   render();
 }

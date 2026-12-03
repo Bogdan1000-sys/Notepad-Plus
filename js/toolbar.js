@@ -1,9 +1,11 @@
 /** Панель форматирования: выбирает, в какую панель применить действие. */
-import { el } from './dom.js';
+import { el, $ } from './dom.js';
 import { textActions } from './text-actions.js';
 import { richActions } from './rich-actions.js';
 import { onPreviewInput } from './editor.js';
 import { canConvertBack } from './markdown.js';
+import { store } from './storage.js';
+import { KEYS } from './config.js';
 
 let focused = 'editor';
 
@@ -33,4 +35,14 @@ export function initToolbar() {
       textActions[action]();
     }
   });
+
+  // Панель форматирования по умолчанию скрыта; выбор запоминается
+  const toggle = $('#tbtoggle');
+  const showToolbar = (on, save = true) => {
+    document.body.dataset.tb = on ? 'on' : 'off';
+    toggle.setAttribute('aria-pressed', String(on));
+    if (save) store.set(KEYS.toolbar, on ? '1' : '0');
+  };
+  showToolbar(store.get(KEYS.toolbar) === '1', false);
+  toggle.addEventListener('click', () => showToolbar(document.body.dataset.tb !== 'on'));
 }

@@ -7,6 +7,7 @@ export const KEYS = {
   width: 'mdedit:width',
   palette: 'mdedit:palette',
   lang: 'mdedit:lang',
+  toolbar: 'mdedit:toolbar',
 };
 
 /** Текст, который показывается при первом запуске. */
